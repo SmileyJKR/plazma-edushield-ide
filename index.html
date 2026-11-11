@@ -268,6 +268,9 @@
         target.render();
         target.moveBy(30, 30);
       }
+      // A preset pick should win: unplug any custom timing block (it stays on the workspace)
+      const customConn = target.getInput('CUSTOM_TIMING').connection;
+      if (customConn && customConn.isConnected()) customConn.disconnect();
       target.setFieldValue(String(sec), 'PERIOD');
       target.setFieldValue(24, 'MAX_LOGS');
       refreshAllHints();
@@ -358,13 +361,29 @@
             { "type": "field_number", "name": "MAX_LOGS", "value": 24, "min": 1, "max": 100000, "precision": 1 },
             { "type": "field_label_serializable", "name": "MAX_HINT", "text": "" }
           ],
-          "message1": t('blk.sheets_log.m1'),
+          "message1": t('blk.sheets_log.custom'),
           "args1": [
+            { "type": "input_value", "name": "CUSTOM_TIMING", "check": "Timing" }
+          ],
+          "message2": t('blk.sheets_log.m1'),
+          "args2": [
             { "type": "input_value", "name": "S1" },
             { "type": "input_value", "name": "S2" },
             { "type": "input_value", "name": "S3" }
           ],
           "previousStatement": null, "nextStatement": null, "colour": 140
+        },
+        {
+          // Optional snap-in: overrides the dropdown + count on the logging block
+          "type": "edushield_custom_time",
+          "message0": t('blk.custom_time.m0'),
+          "args0": [
+            { "type": "field_number", "name": "INT_VAL", "value": 15, "min": 1, "precision": 1 },
+            { "type": "field_dropdown", "name": "INT_UNIT", "options": opts('opt.tunit', [1, 60, 3600]) },
+            { "type": "field_number", "name": "MAX_VAL", "value": 10, "min": 1, "precision": 1 },
+            { "type": "field_dropdown", "name": "MAX_UNIT", "options": opts('opt.munit', ['COUNT', 60, 3600]) }
+          ],
+          "output": "Timing", "colour": 160
         },
         {
           "type": "edushield_servo_angle",
@@ -447,6 +466,7 @@
         contents: [
           { kind: 'category', name: t('cat.sheets'), colour: '140', contents: [
             { kind: 'block', type: 'edushield_sheets_log' },
+            { kind: 'block', type: 'edushield_custom_time' },
             { kind: 'block', type: 'edushield_sensor_read' },
             { kind: 'block', type: 'edushield_light' }
           ]},
@@ -481,14 +501,31 @@
       };
     }
 
+    // Works out the interval (seconds) and max log count for a logging block.
+    // If a custom timing block is snapped in, it wins; otherwise the dropdown + number are used.
+    function getTiming(b) {
+      const c = b.getInputTargetBlock('CUSTOM_TIMING');
+      if (c && c.type === 'edushield_custom_time') {
+        const period = Math.max(1, (Number(c.getFieldValue('INT_VAL')) || 1) * Number(c.getFieldValue('INT_UNIT')));
+        const maxVal = Number(c.getFieldValue('MAX_VAL')) || 1;
+        const unit = c.getFieldValue('MAX_UNIT');
+        const maxLogs = unit === 'COUNT' ? Math.floor(maxVal) : Math.floor(maxVal * Number(unit) / period);
+        return { period, maxLogs: Math.max(1, maxLogs), custom: true };
+      }
+      return {
+        period: Number(b.getFieldValue('PERIOD')) || 60,
+        maxLogs: Math.max(1, Math.floor(Number(b.getFieldValue('MAX_LOGS')) || 24)),
+        custom: false
+      };
+    }
+
     // The "→ about 2 min total" label on the logging block = interval x max logs
     function refreshAllHints() {
       if (!workspace) return;
       workspace.getBlocksByType('edushield_sheets_log', false).forEach(b => {
-        const sec = Number(b.getFieldValue('PERIOD')) || 0;
-        const n = Number(b.getFieldValue('MAX_LOGS')) || 0;
+        const { period, maxLogs, custom } = getTiming(b);
         const f = b.getField('MAX_HINT');
-        if (f) f.setValue(t('hint.total', { t: fmtDuration(sec * n) }));
+        if (f) f.setValue(t(custom ? 'hint.custom' : 'hint.total', { t: fmtDuration(period * maxLogs) }));
       });
     }
 
@@ -498,13 +535,14 @@
     const gen = python.pythonGenerator;
     gen.forBlock['edushield_sheets_log'] = (b) => {
       const url = JSON.stringify(b.getFieldValue('URL'));
-      const period = Number(b.getFieldValue('PERIOD')) || 60;
-      const maxLogs = Math.max(1, Math.floor(Number(b.getFieldValue('MAX_LOGS')) || 24));
+      const { period, maxLogs } = getTiming(b);
       const s1 = gen.valueToCode(b, 'S1', python.Order.NONE) || 'None';
       const s2 = gen.valueToCode(b, 'S2', python.Order.NONE) || 'None';
       const s3 = gen.valueToCode(b, 'S3', python.Order.NONE) || 'None';
       return `log_to_sheets(${url}, ${s1}, ${s2}, ${s3}, ${period}, ${maxLogs})\n`;
     };
+    // The timing block only carries settings; the logging block reads them itself (see getTiming)
+    gen.forBlock['edushield_custom_time'] = () => ['', python.Order.ATOMIC];
     gen.forBlock['edushield_servo_angle'] = (b) => `set_servo_angle("${b.getFieldValue('PORT')}", ${gen.valueToCode(b, 'ANGLE', python.Order.NONE) || '90'})\n`;
     gen.forBlock['edushield_servo_rot'] = (b) => `set_servo_rot("${b.getFieldValue('PORT')}", ${b.getFieldValue('DIR')}, ${gen.valueToCode(b, 'SPEED', python.Order.NONE) || '50'})\n`;
     gen.forBlock['edushield_car_mode'] = (b) => `car_drive("${b.getFieldValue('ACTION')}")\n`;
@@ -787,10 +825,8 @@
       refreshAllHints();
       workspace.addChangeListener((e) => {
         if (e.isUiEvent) return;
-        if (e.type === Blockly.Events.BLOCK_CREATE ||
-            (e.type === Blockly.Events.BLOCK_CHANGE && (e.name === 'PERIOD' || e.name === 'MAX_LOGS'))) {
-          refreshAllHints();
-        }
+        // Any create / move / edit can change the total (e.g. snapping the timing block in), so refresh the labels
+        if (e.name !== 'MAX_HINT') refreshAllHints();
         refreshCode();
       });
       refreshCode();

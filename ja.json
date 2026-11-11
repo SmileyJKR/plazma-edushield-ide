@@ -86,6 +86,7 @@
   "sched.86400.use": "1ヶ月間の定点観察",
 
   "hint.total": "→ 合計 約{t}",
+  "hint.custom": "→ 自分で決めた設定を使用中 (合計 約{t})",
   "time.sec": "{n}秒",
   "time.min": "{n}分",
   "time.hour": "{n}時間",
@@ -122,7 +123,9 @@
   "cat.logic": "🔁 ロジック・ループ",
 
   "blk.sheets_log.m0": "📊 GoogleフォームURL %1 に %2 ごとに記録、最大 %3 回まで %4",
+  "blk.sheets_log.custom": "⏱️ 自分で細かく決めたいとき (任意): %1",
   "blk.sheets_log.m1": "質問1 (温度等) %1 質問2 (湿度等) %2 質問3 (明るさ等) %3",
+  "blk.custom_time.m0": "⏱️ %1 %2 ごとに、最大 %3 %4 まで記録",
   "blk.servo_angle.m0": "⚙️ 通常サーボ %1 を 角度 %2 度 に動かす",
   "blk.servo_rot.m0": "🔄 回転サーボ %1 を 向き %2 速度 %3 %% で回す",
   "blk.car_mode.m0": "🚗 カーモード (2輪DCモーター): %1",
@@ -158,5 +161,11 @@
   "opt.sread.DIST": "距離 (mm)",
   "opt.led.1": "ON (点灯)",
   "opt.led.0": "OFF (消灯)",
-  "opt.unit.deg": "度"
+  "opt.unit.deg": "度",
+  "opt.tunit.1": "秒",
+  "opt.tunit.60": "分",
+  "opt.tunit.3600": "時間",
+  "opt.munit.COUNT": "回",
+  "opt.munit.60": "分間",
+  "opt.munit.3600": "時間"
 }
