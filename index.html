@@ -8,6 +8,7 @@
   <script src="https://unpkg.com/blockly@11.2.1/python_compressed.js"></script>
   <style>
     body { font-family: 'Segoe UI', Meiryo, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; background: #f8fafc; }
+    #fatal { display: none; background: #fee2e2; color: #7f1d1d; padding: 10px 16px; font-size: 14px; white-space: pre-wrap; border-bottom: 2px solid #ef4444; }
     header { background: #0f172a; color: white; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #334155; }
     header h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
     .badge { background: #2563eb; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: normal; }
@@ -44,26 +45,29 @@
   </style>
 </head>
 <body>
+  <!-- Every visible word below comes from lang/ja.json and lang/en.json via data-i18n keys -->
+  <div id="fatal"></div>
   <header>
     <h2>
-      <span id="title">PLAZMA EduShield V2 Visual IDE</span>
-      <span class="conn-badge" id="connStatus">未接続 / Disconnected</span>
+      <span id="title" data-i18n="app.title"></span>
+      <span class="conn-badge" id="connStatus"></span>
       <span class="badge" id="userBadge">👤 guest@open.ed.jp</span>
     </h2>
     <div class="toolbar">
-      <button class="help" id="btnHelp" onclick="openTutorial('sheets')">❓ 使い方ガイド</button>
-      <button class="mac" id="btnMac" onclick="openMacModal()">🔍 MAC一括登録</button>
-      <button class="admin" id="btnAdmin" onclick="openAdminModal()">🏫 ドメイン・SSO</button>
-      <button class="file" id="btnSave" onclick="saveBlocksFile()">💾 保存</button>
-      <button class="file" id="btnLoad" onclick="document.getElementById('fileInput').click()">📂 読込</button>
-      <button class="file" id="btnExportPy" onclick="exportPythonFile()">🐍 Python出力</button>
+      <button class="help" data-i18n="btn.help" onclick="openTutorial('sheets')"></button>
+      <button class="help" data-i18n="btn.sched" onclick="openScheduleModal()"></button>
+      <button class="mac" data-i18n="btn.mac" onclick="openMacModal()"></button>
+      <button class="admin" data-i18n="btn.admin" onclick="openAdminModal()"></button>
+      <button class="file" data-i18n="btn.save" onclick="saveBlocksFile()"></button>
+      <button class="file" data-i18n="btn.load" onclick="document.getElementById('fileInput').click()"></button>
+      <button class="file" data-i18n="btn.exportPy" onclick="exportPythonFile()"></button>
       <input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadBlocksFile(event)">
-      <button class="connect" id="btnConnect" onclick="connectSerial()">🔌 1. USB接続</button>
-      <button class="blesetup" id="btnBleSetup" onclick="installBleListenerOverUsb()">⚡ 2. 無線化をボードに保存</button>
-      <button class="ble" id="btnBleConnect" onclick="connectBle()">📶 3. Bluetooth接続</button>
-      <button id="btnRun" onclick="runCode()">▶ 実行</button>
-      <button class="stop" id="btnStop" onclick="stopCode()">■ 停止</button>
-      <button class="lang" id="btnLang" onclick="toggleLang()">English</button>
+      <button class="connect" data-i18n="btn.usb" onclick="connectSerial()"></button>
+      <button class="blesetup" data-i18n="btn.bleSetup" onclick="installBleListenerOverUsb()"></button>
+      <button class="ble" data-i18n="btn.bleConnect" onclick="connectBle()"></button>
+      <button data-i18n="btn.run" onclick="runCode()"></button>
+      <button class="stop" data-i18n="btn.stop" onclick="stopCode()"></button>
+      <button class="lang" data-i18n="btn.lang" onclick="toggleLang()"></button>
     </div>
   </header>
 
@@ -71,169 +75,251 @@
     <div id="blocklyDiv"></div>
     <div id="right">
       <pre id="codePanel"></pre>
-      <div id="consoleLabel">ボードからの出力</div>
+      <div id="consoleLabel" data-i18n="console.label"></div>
       <pre id="console"></pre>
     </div>
   </div>
 
-  <!-- 1. Step-by-Step Tutorial Modal -->
+  <!-- 1. Tutorial modal -->
   <div class="modal-overlay" id="tutorialModal" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>❓ セットアップ チュートリアル / Setup Guide</h3>
+        <h3 data-i18n="tut.title"></h3>
         <button class="stop" onclick="document.getElementById('tutorialModal').style.display='none'">✕</button>
       </div>
       <div class="tab-btns">
-        <button id="tabSheets" onclick="openTutorial('sheets')">📊 Googleフォーム記録</button>
-        <button id="tabBle" onclick="openTutorial('ble')">📶 Bluetooth無線化手順</button>
-        <button id="tabServo" onclick="openTutorial('servo')">⚙️ サーボモーター</button>
-        <button id="tabCar" onclick="openTutorial('car')">🚗 カーモード (DC)</button>
+        <button id="tabSheets" data-i18n="tut.tab.sheets" onclick="openTutorial('sheets')"></button>
+        <button id="tabBle" data-i18n="tut.tab.ble" onclick="openTutorial('ble')"></button>
+        <button id="tabServo" data-i18n="tut.tab.servo" onclick="openTutorial('servo')"></button>
+        <button id="tabCar" data-i18n="tut.tab.car" onclick="openTutorial('car')"></button>
       </div>
       <div id="tutorialContent"></div>
     </div>
   </div>
 
-  <!-- 2. Batch MAC Address Registration Modal -->
+  <!-- 2. Logging schedule modal -->
+  <div class="modal-overlay" id="scheduleModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="sched.title"></h3>
+        <button class="stop" onclick="document.getElementById('scheduleModal').style.display='none'">✕</button>
+      </div>
+      <p style="font-size:13px; margin-top:0;" data-i18n-html="sched.intro"></p>
+      <table class="data-table">
+        <thead>
+          <tr><th data-i18n="sched.th.int"></th><th data-i18n="sched.th.max"></th><th data-i18n="sched.th.use"></th><th data-i18n="sched.th.action"></th></tr>
+        </thead>
+        <tbody id="scheduleTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. MAC address modal -->
   <div class="modal-overlay" id="macModal" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>🔍 教育委員会(BoE) Wi-Fi申請用 MACアドレス一括取得ツール</h3>
+        <h3 data-i18n="mac.title"></h3>
         <button class="stop" onclick="document.getElementById('macModal').style.display='none'">✕</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <button class="connect" onclick="queryBoardMac()">⚡ 現在のボードのMACを取得 (USB)</button>
-        <button class="file" onclick="downloadMacCsv()">📥 BoE提出用CSVを一括出力</button>
+        <button class="connect" data-i18n="mac.get" onclick="queryBoardMac()"></button>
+        <button class="file" data-i18n="mac.csv" onclick="downloadMacCsv()"></button>
       </div>
       <table class="data-table">
         <thead>
-          <tr><th>#</th><th>ラベル / 生徒名</th><th>Wi-Fi MAC (STA)</th><th>Bluetooth MAC</th><th>取得時刻</th></tr>
+          <tr><th data-i18n="mac.th.no"></th><th data-i18n="mac.th.label"></th><th data-i18n="mac.th.wifi"></th><th data-i18n="mac.th.ble"></th><th data-i18n="mac.th.time"></th></tr>
         </thead>
         <tbody id="macTableBody"></tbody>
       </table>
     </div>
   </div>
 
-  <!-- 3. Domain Whitelist & Google Workspace SSO Admin Modal -->
+  <!-- 4. Domain whitelist & SSO modal -->
   <div class="modal-overlay" id="adminModal" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>🏫 自治体・学校ドメイン一括許可 & Google Workspace SSO管理画面</h3>
+        <h3 data-i18n="admin.title"></h3>
         <button class="stop" onclick="document.getElementById('adminModal').style.display='none'">✕</button>
       </div>
       <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <input class="text-in" id="newDomainInput" placeholder="例: open.ed.jp">
-        <input class="text-in" id="newOrgInput" placeholder="自治体・学校名 (例: 宜野座村教育委員会)">
-        <button onclick="addAllowedDomain()">＋ ドメイン一括許可</button>
+        <input class="text-in" id="newDomainInput" data-i18n-ph="admin.domainPh">
+        <input class="text-in" id="newOrgInput" data-i18n-ph="admin.orgPh">
+        <button data-i18n="admin.add" onclick="addAllowedDomain()"></button>
       </div>
       <table class="data-table">
         <thead>
-          <tr><th>許可ドメイン</th><th>自治体・契約グループ名</th><th>ステータス</th><th>操作</th></tr>
+          <tr><th data-i18n="admin.th.domain"></th><th data-i18n="admin.th.org"></th><th data-i18n="admin.th.status"></th><th data-i18n="admin.th.action"></th></tr>
         </thead>
         <tbody id="domainTableBody"></tbody>
       </table>
       <hr style="margin:16px 0; border:none; border-top:1px solid #e2e8f0;">
       <div style="display:flex; gap:8px; align-items:center;">
         <input class="text-in" id="ssoEmailInput" value="taro.student@open.ed.jp">
-        <button class="connect" onclick="simulateGoogleSso()">Google SSO ログイン検証</button>
+        <button class="connect" data-i18n="admin.sso" onclick="simulateGoogleSso()"></button>
         <span id="ssoStatus" style="font-size:13px; font-weight:bold;"></span>
       </div>
     </div>
   </div>
 
   <script>
+    // =====================================================================
+    // 0. CONFIG (not language-dependent)
+    // =====================================================================
     const PORT_PINS = { RED: 4, YELLOW: 16, GREEN: 2, WHITE: 6, BLUE: 8, BLACK: 47, ORANGE: 14, PURPLE: 12 };
     const PINS = { led: 1, sw1: 14, pir: 12, ldr: 15, motor1: [38, 39], motor2: [40, 41] };
+    const SCHEDULE_SECS = [5, 60, 300, 600, 1800, 3600, 10800, 21600, 43200, 86400];
+    const BLOCKLY_VER = '11.2.1';
 
-    let UI = {
-      ja: {
-        title: "PLAZMA EduShield V2 ビジュアルIDE", help: "❓ 使い方ガイド", mac: "🔍 MAC一括登録", admin: "🏫 ドメイン・SSO",
-        save: "💾 保存", load: "📂 読込", exportPy: "🐍 Python出力", connect: "🔌 1. USB接続",
-        bleSetup: "⚡ 2. 無線化をボードに保存", bleConnect: "📶 3. Bluetooth接続",
-        run: "▶ 実行", stop: "■ 停止", lang: "English", console: "ボードからの出力"
-      },
-      en: {
-        title: "PLAZMA EduShield V2 Visual IDE", help: "❓ Setup Guide", mac: "🔍 MAC Scanner", admin: "🏫 Domain & SSO",
-        save: "💾 Save", load: "📂 Load", exportPy: "🐍 Export .py", connect: "🔌 1. Connect USB",
-        bleSetup: "⚡ 2. Install Wireless BLE", bleConnect: "📶 3. Connect BLE",
-        run: "▶ Run", stop: "■ Stop", lang: "日本語", console: "Board Output"
+    // =====================================================================
+    // 1. i18n CORE: all words live in lang/ja.json and lang/en.json
+    // =====================================================================
+    const I18N = {};
+    let lang = 'ja';
+    try { lang = localStorage.getItem('plazmaLang') || 'ja'; } catch (e) {}
+    if (lang !== 'ja' && lang !== 'en') lang = 'ja';
+
+    const warnedKeys = new Set();
+    function t(key, params) {
+      let s = I18N[lang] && I18N[lang][key];
+      if (s === undefined) {
+        if (!warnedKeys.has(lang + key)) { console.warn(`[i18n] missing key "${key}" in ${lang}.json`); warnedKeys.add(lang + key); }
+        s = key;
       }
-    };
+      if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? params[k] : m));
+      return s;
+    }
 
-    let TUTORIALS = {
-      sheets: {
-        ja: `<h4>📊 Googleフォームで簡単スプレッドシート記録（コード不要！）</h4>
-             <ol>
-               <li><b>Googleフォーム</b>を新規作成し、「記述式（短文）」の質問を1〜3個（例：温度、湿度、明るさ）作ります。</li>
-               <li>「回答」タブから<b>「スプレッドシートにリンク」</b>をクリックすると、記録用のシートが自動作成されます。</li>
-               <li>画面右上の<b>「︙（その他）」→「事前入力したリンクを取得」</b>を開きます。</li>
-               <li>3つの回答欄に仮の数字（例：<code>1</code>、<code>2</code>、<code>3</code>）を入力して<b>「リンクを取得」→「リンクをコピー」</b>を押し、そのままBlocklyのブロックに貼り付けるだけ！</li>
-             </ol>`,
-        en: `<h4>📊 Easy Google Forms → Spreadsheet Logging (Zero Code!)</h4>
-             <ol>
-               <li>Create a new <b>Google Form</b> with 1 to 3 'Short answer' questions (e.g. Temp, Humidity, Brightness).</li>
-               <li>In the 'Responses' tab, click <b>Link to Sheets</b> to automatically create your spreadsheet.</li>
-               <li>Click the top-right <b>⋮ (More) → Get pre-filled link</b>.</li>
-               <li>Type dummy numbers (e.g. <code>1</code>, <code>2</code>, <code>3</code>) into the fields, click <b>Get link → Copy link</b>, and paste that exact link right into the Blockly block!</li>
-             </ol>`
-      },
-      ble: {
-        ja: `<h4>📶 USBケーブル不要！Bluetooth (BLE) 無線プログラム転送の手順</h4>
-             <ol>
-               <li><b>初回のみ：</b> ESP32をUSBで繋ぎ、<b>「🔌 1. USB接続」</b>を押したあと、<b>「⚡ 2. 無線化をボードに保存」</b>をクリックします。</li>
-               <li><b>無線で使うとき：</b> USBケーブルを抜いて電池等で電源を入れ、<b>「📶 3. Bluetooth接続」</b>を押して <code>PLAZMA-ESP32</code> を選びます。</li>
-               <li>あとは<b>「▶ 実行」</b>を押すだけで、無線でプログラムが書き込まれます！</li>
-             </ol>`,
-        en: `<h4>📶 Cable-Free Bluetooth (BLE) Wireless Programming</h4>
-             <ol>
-               <li><b>First Time Only:</b> Connect via USB, click <b>🔌 1. Connect USB</b>, then click <b>⚡ 2. Install Wireless BLE</b>.</li>
-               <li><b>Go Wireless:</b> Unplug USB, click <b>📶 3. Connect BLE</b>, and select <code>PLAZMA-ESP32</code>.</li>
-               <li>Click <b>▶ Run</b> anytime to send code wirelessly over Bluetooth!</li>
-             </ol>`
-      },
-      servo: { ja: `<h4>⚙️ サーボモーター</h4><p>色付きポートに接続して角度(0〜180度)や回転速度を指定します。</p>`, en: `<h4>⚙️ Servo Guide</h4><p>Connect to any color port to control angle (0–180 deg) or continuous rotation.</p>` },
-      car: { ja: `<h4>🚗 カーモード</h4><p>Motor 1 / Motor 2 に左右のDCモーターを接続して走行します。</p>`, en: `<h4>🚗 Car Mode</h4><p>Connect left/right DC motors to Motor 1 & 2.</p>` }
-    };
+    async function loadLanguage(l) {
+      if (I18N[l]) return;
+      const res = await fetch(`lang/${l}.json`);
+      if (!res.ok) throw new Error(`lang/${l}.json: HTTP ${res.status}`);
+      I18N[l] = await res.json();
+    }
 
-    // Load external lang.json so any text or tutorial edits in lang.json update automatically
-    fetch('lang.json').then(r => r.json()).then(data => {
-      if (data.ui) { Object.assign(UI.ja, data.ui.ja); Object.assign(UI.en, data.ui.en); }
-      if (data.tutorials) { Object.assign(TUTORIALS, data.tutorials); }
-      applyUiText();
-    }).catch(() => {});
+    // Loads Blockly's own translation (for built-in blocks like "if")
+    function loadBlocklyMsg(l) {
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = `https://unpkg.com/blockly@${BLOCKLY_VER}/msg/${l}.js`;
+        s.onload = resolve;
+        s.onerror = resolve;
+        document.head.appendChild(s);
+      });
+    }
+
+    function showFatal(err) {
+      const el = document.getElementById('fatal');
+      el.style.display = 'block';
+      el.textContent = '言語ファイルを読み込めません / Could not load the language files.\n' +
+        'index.html を直接開かず、フォルダをサーバーで開いてください / Serve this folder over http instead of opening the file directly:\n' +
+        '  python -m http.server 8000   →   http://localhost:8000\n' + String(err);
+    }
+
+    function applyStaticText() {
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+      document.title = t('app.title');
+      document.documentElement.lang = lang;
+      renderStatus();
+    }
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function fmtDuration(sec) {
+      const r = (x) => Math.round(x * 10) / 10;
+      if (sec < 60) return t('time.sec', { n: r(sec) });
+      if (sec < 3600) return t('time.min', { n: r(sec / 60) });
+      if (sec < 86400) return t('time.hour', { n: r(sec / 3600) });
+      return t('time.day', { n: r(sec / 86400) });
+    }
+
+    // =====================================================================
+    // 2. MODALS (tutorial, schedule, MAC, domains)
+    // =====================================================================
+    function closeAllModals() { document.querySelectorAll('.modal-overlay').forEach(m => { m.style.display = 'none'; }); }
 
     function openTutorial(tab) {
       document.getElementById('tutorialModal').style.display = 'flex';
-      ['sheets','ble','servo','car'].forEach(t => {
-        const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
-        if (el) el.className = (t === tab) ? 'active' : '';
+      ['sheets', 'ble', 'servo', 'car'].forEach(name => {
+        const el = document.getElementById('tab' + name.charAt(0).toUpperCase() + name.slice(1));
+        if (el) el.className = (name === tab) ? 'active' : '';
       });
-      document.getElementById('tutorialContent').innerHTML = TUTORIALS[tab][lang];
+      document.getElementById('tutorialContent').innerHTML = t('tut.' + tab);
     }
 
-    // Domain Admin & MAC Scanner Logic
-    let allowedDomains = JSON.parse(localStorage.getItem('plazmaDomains') || '[{"domain":"open.ed.jp","org":"自治体共通GIGAドメイン"},{"domain":"ginoza.ed.jp","org":"宜野座村教育委員会"}]');
-    function renderDomains() {
-      document.getElementById('domainTableBody').innerHTML = allowedDomains.map((d, i) => `<tr><td><code>@${d.domain}</code></td><td>${d.org}</td><td style="color:#16a34a;font-weight:bold;">✅ SSO有効</td><td><button class="stop" onclick="allowedDomains.splice(${i},1);renderDomains()">削除</button></td></tr>`).join('');
-      localStorage.setItem('plazmaDomains', JSON.stringify(allowedDomains));
+    function openScheduleModal() {
+      document.getElementById('scheduleTableBody').innerHTML = SCHEDULE_SECS.map(s => `
+        <tr>
+          <td><b>${esc(t(`sched.${s}.int`))}</b></td>
+          <td style="color:#2563eb;font-weight:bold;">⏱️ ${esc(fmtDuration(s * 24))}</td>
+          <td>${esc(t(`sched.${s}.use`))}</td>
+          <td><button onclick="applyScheduleToBlock(${s})">${esc(t('sched.select'))}</button></td>
+        </tr>`).join('');
+      document.getElementById('scheduleModal').style.display = 'flex';
     }
+
+    function applyScheduleToBlock(sec) {
+      if (!workspace) return;
+      let target = workspace.getBlocksByType('edushield_sheets_log', false)[0];
+      if (!target) {
+        target = workspace.newBlock('edushield_sheets_log');
+        target.initSvg();
+        target.render();
+        target.moveBy(30, 30);
+      }
+      target.setFieldValue(String(sec), 'PERIOD');
+      target.setFieldValue(24, 'MAX_LOGS');
+      refreshAllHints();
+      refreshCode();
+      document.getElementById('scheduleModal').style.display = 'none';
+    }
+
+    // ---- Domain admin ----
+    const DEFAULT_DOMAINS = [
+      { domain: 'open.ed.jp', orgKey: 'admin.org.giga' },
+      { domain: 'ginoza.ed.jp', orgKey: 'admin.org.ginoza' }
+    ];
+    let allowedDomains;
+    try { allowedDomains = JSON.parse(localStorage.getItem('plazmaDomains')) || DEFAULT_DOMAINS; } catch (e) { allowedDomains = DEFAULT_DOMAINS; }
+
+    function renderDomains() {
+      document.getElementById('domainTableBody').innerHTML = allowedDomains.map((d, i) => {
+        const org = d.org !== undefined ? d.org : t(d.orgKey);
+        return `<tr><td><code>@${esc(d.domain)}</code></td><td>${esc(org)}</td><td style="color:#16a34a;font-weight:bold;">${esc(t('admin.statusOn'))}</td><td><button class="stop" onclick="removeDomain(${i})">${esc(t('admin.delete'))}</button></td></tr>`;
+      }).join('');
+      try { localStorage.setItem('plazmaDomains', JSON.stringify(allowedDomains)); } catch (e) {}
+    }
+    function removeDomain(i) { allowedDomains.splice(i, 1); renderDomains(); }
     function openAdminModal() { renderDomains(); document.getElementById('adminModal').style.display = 'flex'; }
     function addAllowedDomain() {
       const dom = document.getElementById('newDomainInput').value.trim().replace(/^@/, '');
-      if (dom) { allowedDomains.push({ domain: dom, org: document.getElementById('newOrgInput').value.trim() || '学校' }); renderDomains(); }
+      if (!dom) return;
+      allowedDomains.push({ domain: dom, org: document.getElementById('newOrgInput').value.trim() || t('admin.defaultSchool') });
+      renderDomains();
     }
     function simulateGoogleSso() {
       const email = document.getElementById('ssoEmailInput').value.trim();
       const matched = allowedDomains.find(d => d.domain.toLowerCase() === (email.split('@')[1] || '').toLowerCase());
       const st = document.getElementById('ssoStatus');
       st.style.color = matched ? '#16a34a' : '#dc2626';
-      st.textContent = matched ? `✅ ログイン成功 (${matched.org})` : `❌ 未許可ドメイン`;
-      if (matched) document.getElementById('userBadge').textContent = `👤 ${email}`;
+      if (matched) {
+        const org = matched.org !== undefined ? matched.org : t(matched.orgKey);
+        st.textContent = t('admin.ssoOk', { org });
+        document.getElementById('userBadge').textContent = `👤 ${email}`;
+      } else {
+        st.textContent = t('admin.ssoNo');
+      }
     }
 
-    let macList = JSON.parse(localStorage.getItem('plazmaMacList') || '[]');
+    // ---- MAC scanner ----
+    let macList;
+    try { macList = JSON.parse(localStorage.getItem('plazmaMacList')) || []; } catch (e) { macList = []; }
     function renderMacTable() {
       const tb = document.getElementById('macTableBody');
-      tb.innerHTML = macList.length ? macList.map((m, i) => `<tr><td>${i+1}</td><td>${m.label}</td><td><code>${m.wifiMac}</code></td><td><code>${m.bleMac}</code></td><td>${m.time}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">未取得</td></tr>';
+      tb.innerHTML = macList.length
+        ? macList.map((m, i) => `<tr><td>${i + 1}</td><td>${esc(m.label)}</td><td><code>${esc(m.wifiMac)}</code></td><td><code>${esc(m.bleMac)}</code></td><td>${esc(m.time)}</td></tr>`).join('')
+        : `<tr><td colspan="5" style="text-align:center;">${esc(t('mac.empty'))}</td></tr>`;
     }
     function openMacModal() { renderMacTable(); document.getElementById('macModal').style.display = 'flex'; }
     async function queryBoardMac() {
@@ -242,48 +328,37 @@
     }
     function recordMacAddress(wifiMac) {
       const p = wifiMac.split(':');
-      const bleMac = [...p.slice(0,5), ((parseInt(p[5],16)+2)&0xFF).toString(16).padStart(2,'0').toUpperCase()].join(':');
+      const bleMac = [...p.slice(0, 5), ((parseInt(p[5], 16) + 2) & 0xFF).toString(16).padStart(2, '0').toUpperCase()].join(':');
       if (!macList.some(m => m.wifiMac === wifiMac)) {
-        macList.push({ label: `Board-${macList.length+1}`, wifiMac, bleMac, time: new Date().toLocaleTimeString() });
-        localStorage.setItem('plazmaMacList', JSON.stringify(macList));
+        macList.push({ label: `Board-${macList.length + 1}`, wifiMac, bleMac, time: new Date().toLocaleTimeString() });
+        try { localStorage.setItem('plazmaMacList', JSON.stringify(macList)); } catch (e) {}
       }
       renderMacTable();
     }
     function downloadMacCsv() {
-      const rows = ["No,Label,WiFi_MAC,BLE_MAC,Time", ...macList.map((m,i)=>`${i+1},${m.label},${m.wifiMac},${m.bleMac},${m.time}`)];
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join("\n")],{type:'text/csv'})); a.download = 'BoE_MAC_List.csv'; a.click();
+      const rows = ["No,Label,WiFi_MAC,BLE_MAC,Time", ...macList.map((m, i) => `${i + 1},${m.label},${m.wifiMac},${m.bleMac},${m.time}`)];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: 'text/csv' })); a.download = 'BoE_MAC_List.csv'; a.click();
     }
 
     // =====================================================================
-    // BLOCKLY BLOCKS
+    // 3. BLOCKS: structure lives here, words come from t()
     // =====================================================================
-    let lang = localStorage.getItem('plazmaLang') || 'ja';
+    // Builds [[label, value], ...] for a dropdown. Labels come from the JSON file.
+    const opts = (prefix, values) => values.map(v => [t(`${prefix}.${v}`), String(v)]);
 
-    function getPortOptions(l) {
-      return l === 'ja' ? [
-        ["🔴 赤ポート (J_RED)", "RED"], ["🟡 黄ポート (J_YELLOW)", "YELLOW"], ["🟢 緑ポート (J_GREEN)", "GREEN"], ["⚪ 白ポート (J_WHITE)", "WHITE"],
-        ["🔵 青ポート (J_BLUE)", "BLUE"], ["⚫ 黒ポート (J_BLACK)", "BLACK"], ["🟠 橙ポート (J_ORANGE)", "ORANGE"], ["🟣 紫ポート (J_PURPLE)", "PURPLE"]
-      ] : [
-        ["🔴 RED Port", "RED"], ["🟡 YELLOW Port", "YELLOW"], ["🟢 GREEN Port", "GREEN"], ["⚪ WHITE Port", "WHITE"],
-        ["🔵 BLUE Port", "BLUE"], ["⚫ BLACK Port", "BLACK"], ["🟠 ORANGE Port", "ORANGE"], ["🟣 PURPLE Port", "PURPLE"]
-      ];
-    }
-
-    function defineBlocks(l) {
-      const ports = getPortOptions(l);
-      const ja = (l === 'ja');
+    function defineBlocks() {
+      const ports = Object.keys(PORT_PINS).map(c => [t('port.' + c), c]);
       Blockly.common.defineBlocksWithJsonArray([
         {
           "type": "edushield_sheets_log",
-          "message0": ja ? "📊 Googleフォーム事前入力リンク %1 に 周期 %2 ごとに記録" : "📊 Log to Google Form Pre-filled Link %1 every %2",
+          "message0": t('blk.sheets_log.m0'),
           "args0": [
             { "type": "field_input", "name": "URL", "text": "https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.111=1&entry.222=2" },
-            { "type": "field_dropdown", "name": "PERIOD", "options": [
-              [ja?"5秒 (テスト用)":"5 sec (Test)", "5"], [ja?"1分":"1 min", "60"], [ja?"5分":"5 min", "300"], [ja?"10分":"10 min", "600"],
-              [ja?"30分":"30 min", "1800"], [ja?"1時間":"1 hour", "3600"], [ja?"3時間":"3 hours", "10800"], [ja?"6時間":"6 hours", "21600"], [ja?"12時間":"12 hours", "43200"], [ja?"24時間":"24 hours", "86400"]
-            ]}
+            { "type": "field_dropdown", "name": "PERIOD", "options": SCHEDULE_SECS.map(s => [t(`sched.${s}.int`), String(s)]) },
+            { "type": "field_number", "name": "MAX_LOGS", "value": 24, "min": 1, "max": 100000, "precision": 1 },
+            { "type": "field_label_serializable", "name": "MAX_HINT", "text": "" }
           ],
-          "message1": ja ? "質問1 (温度等) %1 質問2 (湿度等) %2 質問3 (明るさ等) %3" : "Answer 1 (Temp) %1 Answer 2 (Humid) %2 Answer 3 (Bright) %3",
+          "message1": t('blk.sheets_log.m1'),
           "args1": [
             { "type": "input_value", "name": "S1" },
             { "type": "input_value", "name": "S2" },
@@ -293,122 +368,142 @@
         },
         {
           "type": "edushield_servo_angle",
-          "message0": ja ? "⚙️ 通常サーボ %1 を 角度 %2 度 に動かす" : "⚙️ Normal Servo on %1 set angle to %2 度 (deg)",
+          "message0": t('blk.servo_angle.m0'),
           "args0": [{ "type": "field_dropdown", "name": "PORT", "options": ports }, { "type": "input_value", "name": "ANGLE", "check": "Number" }],
           "previousStatement": null, "nextStatement": null, "colour": 290
         },
         {
           "type": "edushield_servo_rot",
-          "message0": ja ? "🔄 回転サーボ %1 を 向き %2 速度 %3 %% で回す" : "🔄 Rotating Servo on %1 dir %2 speed %3 %%",
+          "message0": t('blk.servo_rot.m0'),
           "args0": [
             { "type": "field_dropdown", "name": "PORT", "options": ports },
-            { "type": "field_dropdown", "name": "DIR", "options": [[ja?"時計回り":"CW", "1"], [ja?"反時計回り":"CCW", "-1"], [ja?"停止":"Stop", "0"]] },
+            { "type": "field_dropdown", "name": "DIR", "options": opts('opt.dir', [1, -1, 0]) },
             { "type": "input_value", "name": "SPEED", "check": "Number" }
           ],
           "previousStatement": null, "nextStatement": null, "colour": 290
         },
         {
           "type": "edushield_car_mode",
-          "message0": ja ? "🚗 カーモード (2輪DCモーター): %1" : "🚗 Car Mode (2 DC Motors): %1",
-          "args0": [{ "type": "field_dropdown", "name": "ACTION", "options": [[ja?"⬆️ 前進":"⬆️ Forward", "FWD"], [ja?"⬇️ 後退":"⬇️ Backward", "BWD"], [ja?"⬅️ 左折":"⬅️ Turn Left", "LEFT"], [ja?"➡️ 右折":"➡️ Turn Right", "RIGHT"], [ja?"⏹️ 停止":"⏹️ Stop", "STOP"]] }],
+          "message0": t('blk.car_mode.m0'),
+          "args0": [{ "type": "field_dropdown", "name": "ACTION", "options": opts('opt.car', ['FWD', 'BWD', 'LEFT', 'RIGHT', 'STOP']) }],
           "previousStatement": null, "nextStatement": null, "colour": 15
         },
         {
           "type": "edushield_dc_single",
-          "message0": ja ? "🛞 個別DCモーター %1 の向きを %2 にする" : "🛞 Single DC Motor %1 direction %2",
+          "message0": t('blk.dc_single.m0'),
           "args0": [
-            { "type": "field_dropdown", "name": "MOTOR", "options": [[ja?"モーター1 (J10)":"Motor 1 (J10)", "M1"], [ja?"モーター2 (J11)":"Motor 2 (J11)", "M2"]] },
-            { "type": "field_dropdown", "name": "DIR", "options": [[ja?"正転":"Forward", "FWD"], [ja?"逆転":"Reverse", "REV"], [ja?"停止":"Stop", "STOP"]] }
+            { "type": "field_dropdown", "name": "MOTOR", "options": opts('opt.motor', ['M1', 'M2']) },
+            { "type": "field_dropdown", "name": "DIR", "options": opts('opt.dcdir', ['FWD', 'REV', 'STOP']) }
           ],
           "previousStatement": null, "nextStatement": null, "colour": 15
         },
         {
           "type": "edushield_sensor_compare",
-          "message0": ja ? "📡 センサー %1 の %2 が %3 %4 %5" : "📡 Sensor on %1 type %2 %3 %4 %5",
+          "message0": t('blk.sensor_compare.m0'),
           "args0": [
             { "type": "field_dropdown", "name": "PORT", "options": ports },
-            { "type": "field_dropdown", "name": "TYPE", "options": [[ja?"距離":"Distance", "DIST"], [ja?"温度":"Temp", "TEMP"], [ja?"湿度":"Humidity", "HUMID"], [ja?"明るさ":"Brightness", "LIGHT"]] },
+            { "type": "field_dropdown", "name": "TYPE", "options": opts('opt.stype', ['DIST', 'TEMP', 'HUMID', 'LIGHT']) },
             { "type": "field_dropdown", "name": "OP", "options": [[">", ">"], ["<", "<"], ["=", "=="]] },
             { "type": "input_value", "name": "VAL", "check": "Number" },
-            { "type": "field_dropdown", "name": "UNIT", "options": [["mm", "mm"], ["℃", "C"], ["%", "%"], ["度", "deg"]] }
+            { "type": "field_dropdown", "name": "UNIT", "options": [["mm", "mm"], ["℃", "C"], ["%", "%"], [t('opt.unit.deg'), "deg"]] }
           ],
           "inputsInline": true, "output": "Boolean", "colour": 230
         },
         {
           "type": "edushield_sensor_read",
-          "message0": ja ? "📡 %1 の %2 測定値" : "📡 Read %2 on %1",
+          "message0": t('blk.sensor_read.m0'),
           "args0": [
             { "type": "field_dropdown", "name": "PORT", "options": ports },
-            { "type": "field_dropdown", "name": "TYPE", "options": [[ja?"温度 (℃)":"Temp (℃)", "TEMP"], [ja?"湿度 (%)":"Humidity (%)", "HUMID"], [ja?"明るさ":"Brightness", "LIGHT"], [ja?"距離 (mm)":"Distance (mm)", "DIST"]] }
+            { "type": "field_dropdown", "name": "TYPE", "options": opts('opt.sread', ['TEMP', 'HUMID', 'LIGHT', 'DIST']) }
           ],
           "output": "Number", "colour": 230
         },
         {
           "type": "edushield_led",
-          "message0": ja ? "💡 基板LED (D1) を %1" : "💡 Status LED (D1) %1",
-          "args0": [{ "type": "field_dropdown", "name": "STATE", "options": [[ja?"ON (点灯)":"ON", "1"], [ja?"OFF (消灯)":"OFF", "0"]] }],
+          "message0": t('blk.led.m0'),
+          "args0": [{ "type": "field_dropdown", "name": "STATE", "options": opts('opt.led', [1, 0]) }],
           "previousStatement": null, "nextStatement": null, "colour": 160
         },
-        { "type": "edushield_button", "message0": ja ? "🔘 基板スイッチ (SW1) が押された" : "🔘 On-board Button (SW1) pressed", "output": "Boolean", "colour": 230 },
-        { "type": "edushield_light",  "message0": ja ? "☀️ 基板の光センサー (R1) の明るさ" : "☀️ On-board Light Sensor (R1)", "output": "Number", "colour": 230 },
+        { "type": "edushield_button", "message0": t('blk.button.m0'), "output": "Boolean", "colour": 230 },
+        { "type": "edushield_light", "message0": t('blk.light.m0'), "output": "Number", "colour": 230 },
         {
           "type": "edushield_forever",
-          "message0": ja ? "🔁 ずっと繰り返す" : "🔁 repeat forever",
+          "message0": t('blk.forever.m0'),
           "message1": "%1", "args1": [{ "type": "input_statement", "name": "DO" }],
           "previousStatement": null, "nextStatement": null, "colour": 120
         },
         {
           "type": "edushield_wait",
-          "message0": ja ? "⏱️ %1 秒待つ" : "⏱️ wait %1 seconds",
+          "message0": t('blk.wait.m0'),
           "args0": [{ "type": "field_number", "name": "SEC", "value": 1, "min": 0, "precision": 0.1 }],
           "previousStatement": null, "nextStatement": null, "colour": 120
         }
       ]);
     }
 
-    function buildToolbox(l) {
-      const ja = (l === 'ja');
+    function buildToolbox() {
       return {
         kind: 'categoryToolbox',
         contents: [
-          { kind: 'category', name: ja ? '📊 Googleフォーム記録' : '📊 Google Forms IoT', colour: '140', contents: [
+          { kind: 'category', name: t('cat.sheets'), colour: '140', contents: [
             { kind: 'block', type: 'edushield_sheets_log' },
             { kind: 'block', type: 'edushield_sensor_read' },
             { kind: 'block', type: 'edushield_light' }
           ]},
-          { kind: 'category', name: ja ? '⚙️ サーボモーター (色別)' : '⚙️ Servo Motors', colour: '290', contents: [
+          { kind: 'category', name: t('cat.servo'), colour: '290', contents: [
             { kind: 'block', type: 'edushield_servo_angle', inputs: { ANGLE: { shadow: { type: 'math_number', fields: { NUM: 90 } } } } },
             { kind: 'block', type: 'edushield_servo_rot', inputs: { SPEED: { shadow: { type: 'math_number', fields: { NUM: 50 } } } } }
           ]},
-          { kind: 'category', name: ja ? '🚗 カーモード・DCモーター' : '🚗 Car Mode (DC Motors)', colour: '15', contents: [
+          { kind: 'category', name: t('cat.car'), colour: '15', contents: [
             { kind: 'block', type: 'edushield_car_mode' },
             { kind: 'block', type: 'edushield_dc_single' },
             { kind: 'block', type: 'edushield_led' }
           ]},
-          { kind: 'category', name: ja ? '📡 色別センサー (単位付)' : '📡 Color Sensors (Units)', colour: '230', contents: [
+          { kind: 'category', name: t('cat.sensors'), colour: '230', contents: [
             { kind: 'block', type: 'edushield_sensor_compare', inputs: { VAL: { shadow: { type: 'math_number', fields: { NUM: 100 } } } } },
             { kind: 'block', type: 'edushield_sensor_read' },
             { kind: 'block', type: 'edushield_button' },
             { kind: 'block', type: 'edushield_light' }
           ]},
-          { kind: 'category', name: ja ? '🔁 ロジック・ループ' : '🔁 Logic & Loops', colour: '120', contents: [
+          { kind: 'category', name: t('cat.logic'), colour: '120', contents: [
             { kind: 'block', type: 'edushield_forever' },
             { kind: 'block', type: 'edushield_wait' },
             { kind: 'block', type: 'controls_if' },
+            { kind: 'block', type: 'controls_if', extraState: { hasElse: true } },
+            { kind: 'block', type: 'logic_compare', inputs: { B: { shadow: { type: 'math_number', fields: { NUM: 25 } } } } },
+            { kind: 'block', type: 'logic_operation' },
+            { kind: 'block', type: 'logic_negate' },
+            { kind: 'block', type: 'logic_boolean' },
+            { kind: 'block', type: 'controls_repeat_ext', inputs: { TIMES: { shadow: { type: 'math_number', fields: { NUM: 10 } } } } },
             { kind: 'block', type: 'math_number', fields: { NUM: 25 } }
           ]}
         ]
       };
     }
 
+    // The "→ about 2 min total" label on the logging block = interval x max logs
+    function refreshAllHints() {
+      if (!workspace) return;
+      workspace.getBlocksByType('edushield_sheets_log', false).forEach(b => {
+        const sec = Number(b.getFieldValue('PERIOD')) || 0;
+        const n = Number(b.getFieldValue('MAX_LOGS')) || 0;
+        const f = b.getField('MAX_HINT');
+        if (f) f.setValue(t('hint.total', { t: fmtDuration(sec * n) }));
+      });
+    }
+
+    // =====================================================================
+    // 4. PYTHON GENERATORS (language-independent)
+    // =====================================================================
     const gen = python.pythonGenerator;
     gen.forBlock['edushield_sheets_log'] = (b) => {
-      const url = b.getFieldValue('URL');
-      const period = b.getFieldValue('PERIOD');
+      const url = JSON.stringify(b.getFieldValue('URL'));
+      const period = Number(b.getFieldValue('PERIOD')) || 60;
+      const maxLogs = Math.max(1, Math.floor(Number(b.getFieldValue('MAX_LOGS')) || 24));
       const s1 = gen.valueToCode(b, 'S1', python.Order.NONE) || 'None';
       const s2 = gen.valueToCode(b, 'S2', python.Order.NONE) || 'None';
       const s3 = gen.valueToCode(b, 'S3', python.Order.NONE) || 'None';
-      return `log_to_sheets("${url}", ${s1}, ${s2}, ${s3}, ${period})\n`;
+      return `log_to_sheets(${url}, ${s1}, ${s2}, ${s3}, ${period}, ${maxLogs})\n`;
     };
     gen.forBlock['edushield_servo_angle'] = (b) => `set_servo_angle("${b.getFieldValue('PORT')}", ${gen.valueToCode(b, 'ANGLE', python.Order.NONE) || '90'})\n`;
     gen.forBlock['edushield_servo_rot'] = (b) => `set_servo_rot("${b.getFieldValue('PORT')}", ${b.getFieldValue('DIR')}, ${gen.valueToCode(b, 'SPEED', python.Order.NONE) || '50'})\n`;
@@ -453,10 +548,21 @@
         "    set_dc_motor('M1', d1); set_dc_motor('M2', d2)",
         "",
         "def read_sensor(port_color, stype):",
+        "    # TODO: stype is ignored for now, every sensor returns the raw 0-4095 ADC value",
         "    return ADC(Pin(PORTS[port_color])).read()",
         "",
-        "def log_to_sheets(url, s1, s2, s3, period_sec):",
-        "    print(f'SHEETS_LOG|{url}|{s1}|{s2}|{s3}')",
+        "_log_count = 0",
+        "_log_done = False",
+        "def log_to_sheets(url, s1, s2, s3, period_sec, max_logs=24):",
+        "    global _log_count, _log_done",
+        "    if _log_count >= max_logs:",
+        "        if not _log_done:",
+        "            _log_done = True",
+        "            print('SHEETS_DONE|' + str(max_logs))",
+        "        time.sleep(1)",
+        "        return",
+        "    _log_count += 1",
+        "    print(f'SHEETS_LOG|{url}|{s1}|{s2}|{s3}|{_log_count}/{max_logs}')",
         "    time.sleep(period_sec)",
         "",
         "# --- Student Block Program ---",
@@ -465,7 +571,7 @@
     }
 
     // =====================================================================
-    // USB SERIAL + WIRELESS BLUETOOTH (BLE UART) + GOOGLE FORMS LOGGING
+    // 5. USB SERIAL + BLUETOOTH (BLE UART) + GOOGLE FORMS LOGGING
     // =====================================================================
     let workspace = null, currentCode = "", port, writer, reader, serialBuffer = "";
     let bleDevice = null, bleTxChar = null, activeMode = "none";
@@ -476,32 +582,39 @@
     const NUS_RX_CHAR = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // Browser writes here
     const NUS_TX_CHAR = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // ESP32 notifies here
 
-    // Automatically converts a Google Forms pre-filled URL (OR Apps Script URL) into a live submission!
-	function sendToGoogleFormsOrSheets(rawUrl, s1, s2, s3) {
-	  const el = document.getElementById('console');
-	  const say = (msg) => { el.textContent += msg + "\n"; el.scrollTop = el.scrollHeight; };
+    function renderStatus() {
+      const el = document.getElementById('connStatus');
+      el.textContent = t('status.' + activeMode);
+      el.style.background = { none: '#475569', usb: '#16a34a', ble: '#6366f1' }[activeMode];
+    }
 
-	  if (rawUrl.includes('docs.google.com/forms')) {
-		const baseUrl = rawUrl.split('?')[0].replace(/\/viewform.*$/, '/formResponse');
-		const entries = [...rawUrl.matchAll(/entry\.\d+/g)].map(m => m[0]);
-		if (entries.length === 0) {
-		  say("[Google Form] ⚠ No entry.XXXX found in the link. Re-copy it via ⋮ → Get pre-filled link after typing values in every field.");
-		  return;
-		}
-		const vals = [s1, s2, s3];
-		const params = new URLSearchParams();
-		entries.forEach((k, i) => {
-		  if (vals[i] !== undefined && vals[i] !== 'None' && vals[i] !== '') params.append(k, vals[i]);
-		});
-		params.append('submit', 'Submit');
-		fetch(`${baseUrl}?${params}`, { mode: 'no-cors' })
-		  .then(() => say(`[Google Form] Sent: ${params.toString()}`))
-		  .catch(err => say(`[Google Form] Failed: ${err}`));
-	  } else if (rawUrl.startsWith('http')) {
-		fetch(`${rawUrl}?s1=${encodeURIComponent(s1)}&s2=${encodeURIComponent(s2)}&s3=${encodeURIComponent(s3)}`, { mode: 'no-cors' });
-		say(`[Cloud] Sent: s1=${s1}, s2=${s2}, s3=${s3}`);
-	  }
-	}
+    function consoleSay(msg) {
+      const el = document.getElementById('console');
+      el.textContent += msg + "\n";
+      el.scrollTop = el.scrollHeight;
+    }
+
+    // Turns a Google Forms pre-filled link (or a cloud URL) into a real submission
+    function sendToGoogleFormsOrSheets(rawUrl, s1, s2, s3) {
+      if (rawUrl.includes('docs.google.com/forms')) {
+        const baseUrl = rawUrl.split('?')[0].replace(/\/viewform.*$/, '/formResponse');
+        const entries = [...rawUrl.matchAll(/entry\.\d+/g)].map(m => m[0]);
+        if (entries.length === 0) { consoleSay(t('form.noEntry')); return; }
+        const vals = [s1, s2, s3];
+        const params = new URLSearchParams();
+        entries.forEach((k, i) => {
+          if (vals[i] !== undefined && vals[i] !== 'None' && vals[i] !== '') params.append(k, vals[i]);
+        });
+        params.append('submit', 'Submit');
+        // no-cors: the browser cannot read Google's reply, so check the Sheet itself
+        fetch(`${baseUrl}?${params}`, { mode: 'no-cors' })
+          .then(() => consoleSay(t('form.sent', { params: params.toString() })))
+          .catch(err => consoleSay(t('form.failed', { e: err })));
+      } else if (rawUrl.startsWith('http')) {
+        fetch(`${rawUrl}?s1=${encodeURIComponent(s1)}&s2=${encodeURIComponent(s2)}&s3=${encodeURIComponent(s3)}`, { mode: 'no-cors' });
+        consoleSay(t('form.cloud', { s1, s2, s3 }));
+      }
+    }
 
     function logConsole(text) {
       const el = document.getElementById('console');
@@ -517,6 +630,8 @@
         if (line.startsWith('SHEETS_LOG|')) {
           const parts = line.split('|');
           sendToGoogleFormsOrSheets(parts[1], parts[2] || "", parts[3] || "", parts[4] || "");
+        } else if (line.startsWith('SHEETS_DONE|')) {
+          consoleSay(t('form.done', { n: line.split('|')[1] }));
         } else if (line.startsWith('MAC_INFO|')) {
           const mac = line.split('|')[1];
           if (mac) recordMacAddress(mac);
@@ -524,31 +639,27 @@
       });
     }
 
-    // 1. Connect via USB Cable
+    // 1. Connect via USB cable
     async function connectSerial() {
-      if (!('serial' in navigator)) { alert("Chromeをお使いください"); return; }
+      if (!('serial' in navigator)) { alert(t('alert.noSerial')); return; }
       try {
         port = await navigator.serial.requestPort();
         await port.open({ baudRate: 115200 });
         writer = port.writable.getWriter();
         activeMode = "usb";
-        document.getElementById('connStatus').textContent = "🔌 USB接続中";
-        document.getElementById('connStatus').style.background = "#16a34a";
+        renderStatus();
         const dec = new TextDecoder();
         reader = port.readable.getReader();
         (async () => {
           try { while (true) { const { value, done } = await reader.read(); if (done) break; logConsole(dec.decode(value)); } }
           catch (e) {} finally { reader.releaseLock(); }
         })();
-      } catch (e) { alert("USB Error: " + e); }
+      } catch (e) { alert(t('alert.usbError', { e })); }
     }
 
-    // 2. One-Click Install Wireless BLE Service onto ESP32-S3 (Run once while plugged into USB)
+    // 2. Install the BLE listener onto the ESP32-S3 (run once while plugged into USB)
     async function installBleListenerOverUsb() {
-      if (activeMode !== "usb" || !writer) {
-        alert("先にUSBケーブルを繋いで「🔌 1. USB接続」を押してください！");
-        return;
-      }
+      if (activeMode !== "usb" || !writer) { alert(t('alert.needUsb')); return; }
       const bleBootScript = [
         "import bluetooth, time",
         "from micropython import const",
@@ -581,12 +692,12 @@
 
       const installCmd = `\x03\x03\x05f=open('boot.py','w')\nf.write("${bleBootScript}")\nf.close()\nexec(open('boot.py').read())\n\x04`;
       await sendRawToBoard(installCmd);
-      alert("✅ ボードにBluetooth無線機能 (PLAZMA-ESP32) を保存しました！\n今後はUSBを抜いても「📶 3. Bluetooth接続」から無線でプログラムを送れます！");
+      alert(t('alert.bleInstalled'));
     }
 
-    // 3. Connect Wirelessly via Web Bluetooth (BLE)
+    // 3. Connect wirelessly via Web Bluetooth
     async function connectBle() {
-      if (!('bluetooth' in navigator)) { alert("このブラウザはWeb Bluetoothに対応していません。"); return; }
+      if (!('bluetooth' in navigator)) { alert(t('alert.noBle')); return; }
       try {
         bleDevice = await navigator.bluetooth.requestDevice({
           filters: [{ namePrefix: 'PLAZMA' }],
@@ -601,9 +712,8 @@
           logConsole(new TextDecoder().decode(e.target.value));
         });
         activeMode = "ble";
-        document.getElementById('connStatus').textContent = "📶 Bluetooth無線接続中";
-        document.getElementById('connStatus').style.background = "#6366f1";
-      } catch (e) { alert("Bluetooth接続エラー: " + e); }
+        renderStatus();
+      } catch (e) { alert(t('alert.bleError', { e })); }
     }
 
     async function sendRawToBoard(text) {
@@ -619,7 +729,7 @@
           await sleep(25);
         }
       } else {
-        alert("先に「🔌 1. USB接続」または「📶 3. Bluetooth接続」を押してください！");
+        alert(t('alert.needConn'));
       }
     }
 
@@ -631,12 +741,15 @@
       } else if (activeMode === "ble") {
         await sendRawToBoard(currentCode + "\x04");
       } else {
-        alert("先にUSBまたはBluetoothでボードに接続してください。\n\n" + currentCode);
+        alert(t('alert.needConnCode', { code: currentCode }));
       }
     }
 
     async function stopCode() { await sendRawToBoard("\x03\x03"); }
 
+    // =====================================================================
+    // 6. WORKSPACE, FILES, LANGUAGE SWITCHING
+    // =====================================================================
     function refreshCode() {
       currentCode = buildHeader() + gen.workspaceToCode(workspace);
       document.getElementById('codePanel').textContent = currentCode;
@@ -648,43 +761,43 @@
     }
     function loadBlocksFile(ev) {
       const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = (e) => { Blockly.serialization.workspaces.load(JSON.parse(e.target.result), workspace); refreshCode(); }; r.readAsText(f);
+      const r = new FileReader();
+      r.onload = (e) => { Blockly.serialization.workspaces.load(JSON.parse(e.target.result), workspace); refreshAllHints(); refreshCode(); };
+      r.readAsText(f);
     }
     function exportPythonFile() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([currentCode], { type: 'text/x-python' })); a.download = 'main.py'; a.click();
     }
 
-    function applyUiText() {
-      const t = UI[lang];
-      document.getElementById('title').textContent = t.title;
-      document.getElementById('btnHelp').textContent = t.help;
-      document.getElementById('btnMac').textContent = t.mac;
-      document.getElementById('btnAdmin').textContent = t.admin;
-      document.getElementById('btnSave').textContent = t.save;
-      document.getElementById('btnLoad').textContent = t.load;
-      document.getElementById('btnExportPy').textContent = t.exportPy;
-      document.getElementById('btnConnect').textContent = t.connect;
-      document.getElementById('btnBleSetup').textContent = t.bleSetup;
-      document.getElementById('btnBleConnect').textContent = t.bleConnect;
-      document.getElementById('btnRun').textContent = t.run;
-      document.getElementById('btnStop').textContent = t.stop;
-      document.getElementById('btnLang').textContent = t.lang;
-      document.getElementById('consoleLabel').textContent = t.console;
-    }
+    async function setLang(l) {
+      await loadLanguage(l);            // throws (and changes nothing) if the JSON can't be loaded
+      lang = l;
+      try { localStorage.setItem('plazmaLang', l); } catch (e) {}
+      await loadBlocklyMsg(l);          // built-in blocks such as "if"
+      let saved = null;
+      if (workspace) saved = Blockly.serialization.workspaces.save(workspace);
+      else { try { saved = JSON.parse(localStorage.getItem('plazmaWorkspaceAutoSave')); } catch (e) {} }
 
-    function setLang(l) {
-      lang = l; localStorage.setItem('plazmaLang', l);
-      const saved = workspace ? Blockly.serialization.workspaces.save(workspace) : JSON.parse(localStorage.getItem('plazmaWorkspaceAutoSave') || 'null');
-      defineBlocks(l);
+      defineBlocks();
       if (workspace) { workspace.dispose(); document.getElementById('blocklyDiv').innerHTML = ''; }
-      applyUiText();
-      workspace = Blockly.inject('blocklyDiv', { toolbox: buildToolbox(l), grid: { spacing: 20, length: 3, colour: '#ccc', snap: true }, zoom: { controls: true, wheel: true }, trashcan: true });
-      if (saved) Blockly.serialization.workspaces.load(saved, workspace);
-      workspace.addChangeListener((e) => { if (!e.isUiEvent) refreshCode(); });
+      closeAllModals();
+      applyStaticText();
+      workspace = Blockly.inject('blocklyDiv', { toolbox: buildToolbox(), grid: { spacing: 20, length: 3, colour: '#ccc', snap: true }, zoom: { controls: true, wheel: true }, trashcan: true });
+      if (saved) { try { Blockly.serialization.workspaces.load(saved, workspace); } catch (e) { console.warn('Could not restore saved blocks', e); } }
+      refreshAllHints();
+      workspace.addChangeListener((e) => {
+        if (e.isUiEvent) return;
+        if (e.type === Blockly.Events.BLOCK_CREATE ||
+            (e.type === Blockly.Events.BLOCK_CHANGE && (e.name === 'PERIOD' || e.name === 'MAX_LOGS'))) {
+          refreshAllHints();
+        }
+        refreshCode();
+      });
       refreshCode();
     }
-    function toggleLang() { setLang(lang === 'ja' ? 'en' : 'ja'); }
-    setLang(lang);
+    function toggleLang() { setLang(lang === 'ja' ? 'en' : 'ja').catch(showFatal); }
+
+    setLang(lang).catch(showFatal);
   </script>
 </body>
 </html>
