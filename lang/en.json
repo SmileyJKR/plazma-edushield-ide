@@ -6,6 +6,10 @@
   "status.ble": "📶 Bluetooth connected",
   "console.label": "Board output",
 
+  "menu.guides": "❓ Guides & Admin ▾",
+  "menu.files": "💾 File ▾",
+  "menu.connect": "🔌 Connect ▾",
+
   "btn.help": "❓ Setup guide",
   "btn.sched": "⏱️ Logging time guide",
   "btn.mac": "🔍 MAC scanner",
@@ -60,7 +64,7 @@
   "sched.title": "⏱️ Recommended logging intervals and maximum durations",
   "sched.intro": "To keep spreadsheets small enough to graph easily, the block <b>stops automatically after its max number of logs</b>. Pick a row below to apply it to your block! (With a Google Form, the sheet adds new rows by itself, so you won't run out of space.)",
   "sched.th.int": "Logging interval",
-  "sched.th.max": "Max duration (for 24 logs)",
+  "sched.th.max": "Max duration (recommended logs)",
   "sched.th.use": "Good for",
   "sched.th.action": "One-click setup",
   "sched.select": "Use this",

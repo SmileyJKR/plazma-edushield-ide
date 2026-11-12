@@ -42,6 +42,10 @@
     table.data-table th, table.data-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
     table.data-table th { background: #f1f5f9; }
     input.text-in { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 260px; font-size: 13px; }
+    .menu-group { position: relative; display: inline-block; }
+    .menu-content { display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; background: #1e293b; min-width: 210px; border-radius: 8px; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); z-index: 1000; flex-direction: column; gap: 5px; border: 1px solid #475569; }
+    .menu-group:hover .menu-content, .menu-group:focus-within .menu-content { display: flex; }
+    .menu-content button { width: 100%; text-align: left; padding: 8px 10px; }
   </style>
 </head>
 <body>
@@ -54,17 +58,39 @@
       <span class="badge" id="userBadge">👤 guest@open.ed.jp</span>
     </h2>
     <div class="toolbar">
-      <button class="help" data-i18n="btn.help" onclick="openTutorial('sheets')"></button>
-      <button class="help" data-i18n="btn.sched" onclick="openScheduleModal()"></button>
-      <button class="mac" data-i18n="btn.mac" onclick="openMacModal()"></button>
-      <button class="admin" data-i18n="btn.admin" onclick="openAdminModal()"></button>
-      <button class="file" data-i18n="btn.save" onclick="saveBlocksFile()"></button>
-      <button class="file" data-i18n="btn.load" onclick="document.getElementById('fileInput').click()"></button>
-      <button class="file" data-i18n="btn.exportPy" onclick="exportPythonFile()"></button>
+      <!-- 1. Help & Admin Dropdown (Amber/Teal/Indigo) -->
+      <div class="menu-group">
+        <button class="help" data-i18n="menu.guides">❓ ガイド・管理 ▾</button>
+        <div class="menu-content">
+          <button class="help" data-i18n="btn.help" onclick="openTutorial('sheets')"></button>
+          <button class="help" data-i18n="btn.sched" onclick="openScheduleModal()"></button>
+          <button class="mac" data-i18n="btn.mac" onclick="openMacModal()"></button>
+          <button class="admin" data-i18n="btn.admin" onclick="openAdminModal()"></button>
+        </div>
+      </div>
+
+      <!-- 2. File Save / Load / Export Dropdown (Purple) -->
+      <div class="menu-group">
+        <button class="file" data-i18n="menu.files">💾 ファイル ▾</button>
+        <div class="menu-content">
+          <button class="file" data-i18n="btn.save" onclick="saveBlocksFile()"></button>
+          <button class="file" data-i18n="btn.load" onclick="document.getElementById('fileInput').click()"></button>
+          <button class="file" data-i18n="btn.exportPy" onclick="exportPythonFile()"></button>
+        </div>
+      </div>
       <input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadBlocksFile(event)">
-      <button class="connect" data-i18n="btn.usb" onclick="connectSerial()"></button>
-      <button class="blesetup" data-i18n="btn.bleSetup" onclick="installBleListenerOverUsb()"></button>
-      <button class="ble" data-i18n="btn.bleConnect" onclick="connectBle()"></button>
+
+      <!-- 3. Connect Board Dropdown (Blue/Indigo) -->
+      <div class="menu-group">
+        <button class="connect" data-i18n="menu.connect">🔌 ボード接続 ▾</button>
+        <div class="menu-content">
+          <button class="connect" data-i18n="btn.usb" onclick="connectSerial()"></button>
+          <button class="blesetup" data-i18n="btn.bleSetup" onclick="installBleListenerOverUsb()"></button>
+          <button class="ble" data-i18n="btn.bleConnect" onclick="connectBle()"></button>
+        </div>
+      </div>
+
+      <!-- Primary Run / Stop / Language Buttons Always Visible -->
       <button data-i18n="btn.run" onclick="runCode()"></button>
       <button class="stop" data-i18n="btn.stop" onclick="stopCode()"></button>
       <button class="lang" data-i18n="btn.lang" onclick="toggleLang()"></button>
@@ -75,7 +101,10 @@
     <div id="blocklyDiv"></div>
     <div id="right">
       <pre id="codePanel"></pre>
-      <div id="consoleLabel" data-i18n="console.label"></div>
+      <div id="consoleLabel" style="display:flex; justify-content:space-between; align-items:center;">
+        <span data-i18n="console.label"></span>
+        <button onclick="document.getElementById('console').textContent=''" style="background:#475569; padding:2px 8px; font-size:11px;">🧹 Clear</button>
+      </div>
       <pre id="console"></pre>
     </div>
   </div>
@@ -168,6 +197,18 @@
     const PORT_PINS = { RED: 4, YELLOW: 16, GREEN: 2, WHITE: 6, BLUE: 8, BLACK: 47, ORANGE: 14, PURPLE: 12 };
     const PINS = { led: 1, sw1: 14, pir: 12, ldr: 15, motor1: [38, 39], motor2: [40, 41] };
     const SCHEDULE_SECS = [5, 60, 300, 600, 1800, 3600, 10800, 21600, 43200, 86400];
+    const SCHEDULE_PRESETS = [
+      { sec: 5,     logs: 12 },  // 1 min total (Quick classroom test)
+      { sec: 60,    logs: 45 },  // 45 min total (1 full school class period)
+      { sec: 300,   logs: 36 },  // 3 hours total (Morning/afternoon lab)
+      { sec: 600,   logs: 72 },  // 12 hours total (Daytime sunlight tracking)
+      { sec: 1800,  logs: 48 },  // 24 hours total (1-day weather cycle)
+      { sec: 3600,  logs: 72 },  // 3 days total (Weekend monitoring)
+      { sec: 10800, logs: 56 },  // 7 days total (1-week observation)
+      { sec: 21600, logs: 56 },  // 14 days total (2-week tracking)
+      { sec: 43200, logs: 60 },  // 30 days total (1-month day/night)
+      { sec: 86400, logs: 30 }   // 30 days total (1-month daily check-in)
+    ];
     const BLOCKLY_VER = '11.2.1';
 
     // =====================================================================
@@ -249,17 +290,17 @@
     }
 
     function openScheduleModal() {
-      document.getElementById('scheduleTableBody').innerHTML = SCHEDULE_SECS.map(s => `
-        <tr>
-          <td><b>${esc(t(`sched.${s}.int`))}</b></td>
-          <td style="color:#2563eb;font-weight:bold;">⏱️ ${esc(fmtDuration(s * 24))}</td>
-          <td>${esc(t(`sched.${s}.use`))}</td>
-          <td><button onclick="applyScheduleToBlock(${s})">${esc(t('sched.select'))}</button></td>
-        </tr>`).join('');
-      document.getElementById('scheduleModal').style.display = 'flex';
-    }
+          document.getElementById('scheduleTableBody').innerHTML = SCHEDULE_PRESETS.map(p => `
+            <tr>
+              <td><b>${esc(t(`sched.${p.sec}.int`))}</b></td>
+              <td style="color:#2563eb;font-weight:bold;">⏱️ ${esc(fmtDuration(p.sec * p.logs))} (${p.logs})</td>
+              <td>${esc(t(`sched.${p.sec}.use`))}</td>
+              <td><button onclick="applyScheduleToBlock(${p.sec}, ${p.logs})">${esc(t('sched.select'))}</button></td>
+            </tr>`).join('');
+          document.getElementById('scheduleModal').style.display = 'flex';
+        }
 
-    function applyScheduleToBlock(sec) {
+    function applyScheduleToBlock(sec, logs = 24) {
       if (!workspace) return;
       let target = workspace.getBlocksByType('edushield_sheets_log', false)[0];
       if (!target) {
@@ -272,7 +313,7 @@
       const customConn = target.getInput('CUSTOM_TIMING').connection;
       if (customConn && customConn.isConnected()) customConn.disconnect();
       target.setFieldValue(String(sec), 'PERIOD');
-      target.setFieldValue(24, 'MAX_LOGS');
+      target.setFieldValue(logs, 'MAX_LOGS');
       refreshAllHints();
       refreshCode();
       document.getElementById('scheduleModal').style.display = 'none';
@@ -825,7 +866,11 @@
       refreshAllHints();
       workspace.addChangeListener((e) => {
         if (e.isUiEvent) return;
-        // Any create / move / edit can change the total (e.g. snapping the timing block in), so refresh the labels
+        if (e.type === Blockly.Events.BLOCK_CHANGE && e.name === 'PERIOD') {
+          const b = workspace.getBlockById(e.blockId);
+          const preset = SCHEDULE_PRESETS.find(p => String(p.sec) === String(e.newValue));
+          if (b && preset) b.setFieldValue(preset.logs, 'MAX_LOGS');
+        }
         if (e.name !== 'MAX_HINT') refreshAllHints();
         refreshCode();
       });
