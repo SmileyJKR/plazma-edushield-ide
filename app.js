@@ -1,5 +1,5 @@
 // PLAZMA Blockly IDE - app logic
-// Layout: index.html (page + styles), app.js (this file),
+// Layout: index.html (page), styles.css (styles), app.js (this file),
 //         firmware/*.py (code sent to the board), lang/*.json (UI text)
 
 // =====================================================================
@@ -22,17 +22,53 @@ const SCHEDULE_PRESETS = [
 ];
 const BLOCKLY_VER = '11.2.1';
 
+// Built-in fallbacks so new keys work cleanly even before lang/*.json is edited
+const FALLBACK_I18N = {
+  ja: {
+    "menu.learn": "📖 学ぶ ▾",
+    "learn.sheets": "📊 Googleスプレッドシート連携",
+    "learn.ble": "📶 Bluetooth無線接続の手順",
+    "learn.servo": "⚙️ サーボモーターの使い方",
+    "learn.car": "🚗 カーモード(DCモーター)",
+    "tut.prev": "← 戻る",
+    "tut.next": "次へ →",
+    "tut.finish": "完了 ✓",
+    "tut.step": "ステップ {cur} / {total}",
+    "blk.sheets_log.m0": "📊 フォーム記録 %1 間隔 %2 (最大 %3 回) %4",
+    "blk.sheets_log.custom": "⏱️ カスタム時間 (任意): %1",
+    "blk.sheets_log.m1": "項目1 %1 項目2 %2 項目3 %3",
+    "blk.text_url.m0": "🔗 リンク先URL / 文字列 %1"
+  },
+  en: {
+    "menu.learn": "📖 Tutorial ▾",
+    "learn.sheets": "📊 Link with Google Spreadsheet",
+    "learn.ble": "📶 Wireless Bluetooth Setup",
+    "learn.servo": "⚙️ Using Servo Motors",
+    "learn.car": "🚗 Car Mode (DC Motors)",
+    "tut.prev": "← Back",
+    "tut.next": "Next →",
+    "tut.finish": "Done ✓",
+    "tut.step": "Step {cur} / {total}",
+    "blk.sheets_log.m0": "📊 Log to Form %1 Every %2 (Max %3 ) %4",
+    "blk.sheets_log.custom": "⏱️ Custom timing (optional): %1",
+    "blk.sheets_log.m1": "Value 1 %1 Value 2 %2 Value 3 %3",
+    "blk.text_url.m0": "🔗 Link URL / Text %1"
+  }
+};
+
 // =====================================================================
 // 1. i18n CORE: all words live in lang/ja.json and lang/en.json
 // =====================================================================
 const I18N = {};
 let lang = 'ja';
 try { lang = localStorage.getItem('plazmaLang') || 'ja'; } catch (e) {}
-if (lang !== 'ja' && lang !== 'en') lang = 'ja';
+if (!['ja', 'ja-hira', 'en'].includes(lang)) lang = 'ja';
 
 const warnedKeys = new Set();
 function t(key, params) {
-  let s = I18N[lang] && I18N[lang][key];
+  let s = (I18N[lang] && I18N[lang][key]) !== undefined
+    ? I18N[lang][key]
+    : (FALLBACK_I18N[lang] && FALLBACK_I18N[lang][key]);
   if (s === undefined) {
     if (!warnedKeys.has(lang + key)) { console.warn(`[i18n] missing key "${key}" in ${lang}.json`); warnedKeys.add(lang + key); }
     s = key;
@@ -51,7 +87,7 @@ async function loadLanguage(l) {
 function loadBlocklyMsg(l) {
   return new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = `https://unpkg.com/blockly@${BLOCKLY_VER}/msg/${l}.js`;
+    s.src = `https://unpkg.com/blockly@${BLOCKLY_VER}/msg/${l === 'ja-hira' ? 'ja' : l}.js`;
     s.onload = resolve;
     s.onerror = resolve;
     document.head.appendChild(s);
@@ -86,17 +122,93 @@ function fmtDuration(sec) {
 }
 
 // =====================================================================
-// 2. MODALS (tutorial, schedule, MAC, domains)
+// 2. STEP-BY-STEP TUTORIAL WIZARD ("📖 学ぶ / Tutorial") & MODALS
 // =====================================================================
+const TUTORIAL_STEPS = {
+  sheets: {
+    ja: [
+      { title: "ステップ 1: Googleフォームを作成しよう", body: "Googleドライブで<b>「Googleフォーム」</b>を新規作成し、「記述式（短文）」の質問を1〜3個（例：温度、湿度、明るさ）作ります。" },
+      { title: "ステップ 2: スプレッドシートと連携して公開", body: "フォーム上部の<b>「回答」タブ →「スプレッドシートにリンク」</b>を押して記録先シートを作り、右上の<b>「公開」</b>ボタンをクリックします。" },
+      { title: "ステップ 3: 事前入力リンクをコピー", body: "画面右上の<b>「︙（その他）」→「事前入力したリンクを取得」</b>を開き、すべての質問欄に仮の数字（例：<code>1</code>、<code>2</code>）を入れて<b>「リンクを取得」→「リンクをコピー」</b>を押します。" },
+      { title: "ステップ 4: 「🔗 リンク先URL / 文字列」ブロックに貼る", body: "緑色の<b>「📊 フォーム記録」</b>ブロックに付いている<b>「🔗 リンク先URL / 文字列」</b>ブロックの中にコピーしたURLを貼り付け、<b>「▶ 実行」</b>を押すと自動記録が始まります！" }
+    ],
+    en: [
+      { title: "Step 1: Create a Google Form", body: "Create a new <b>Google Form</b> in Google Drive and add 1 to 3 'Short answer' questions (e.g., Temperature, Humidity, Brightness)." },
+      { title: "Step 2: Link to Sheets & Publish", body: "Open the <b>Responses</b> tab, click <b>Link to Sheets</b> to create your spreadsheet, then click <b>Publish</b> in the top-right corner." },
+      { title: "Step 3: Copy the Pre-Filled Link", body: "Click <b>⋮ (More) → Get pre-filled link</b>, type a dummy number (e.g., <code>1</code>, <code>2</code>) into every field, and click <b>Get link → Copy link</b>." },
+      { title: "Step 4: Paste into the Link URL Block", body: "Paste the link into the <b>🔗 Link URL / Text</b> block snapped into <b>📊 Log to Form</b>, then press <b>▶ Run</b> to start logging!" }
+    ]
+  },
+  ble: {
+    ja: [
+      { title: "ステップ 1: 初回のみUSBケーブルで無線機能を保存", body: "ESP32をUSBで繋ぎ、上部メニュー<b>「🔌 ボード接続 ▾」→「🔌 1. USB接続」</b>のあと、<b>「⚡ 2. 無線化をボードに保存」</b>を押します。" },
+      { title: "ステップ 2: USBを抜いてBluetoothで無線接続", body: "USBケーブルを抜いて電池などで電源を入れ、<b>「📶 3. Bluetooth接続」</b>から <code>PLAZMA-ESP32</code> を選択します。" },
+      { title: "ステップ 3: ケーブルなしでプログラム実行！", body: "接続完了後、普段通り<b>「▶ 実行」</b>を押すと無線でESP32にプログラムが転送されて動き出します！" }
+    ],
+    en: [
+      { title: "Step 1: One-Time Wireless Setup via USB", body: "Connect via USB, click <b>🔌 Connect ▾ → 🔌 1. Connect USB</b>, then click <b>⚡ 2. Install wireless BLE</b>." },
+      { title: "Step 2: Unplug USB & Connect Wirelessly", body: "Unplug the USB cable (power via battery/shield), click <b>📶 3. Connect BLE</b>, and select <code>PLAZMA-ESP32</code>." },
+      { title: "Step 3: Run Code Over the Air!", body: "Press <b>▶ Run</b> anytime to beam your Blockly code straight to the board over Bluetooth!" }
+    ]
+  },
+  servo: {
+    ja: [
+      { title: "ステップ 1: 色付きポートにサーボを接続", body: "基板の色付きポート（🔴赤・🟡黄・🟢緑・⚪白など）にサーボモーターの3ピンケーブルを差し込みます。" },
+      { title: "ステップ 2: 角度や回転速度をブロックで指定", body: "通常サーボは <code>0〜180度</code> の角度を指定し、連続回転サーボは回転方向と速度（%）を指定して動かします。" }
+    ],
+    en: [
+      { title: "Step 1: Plug Servo into a Color Port", body: "Connect your 3-pin servo cable into a color-coded port (🔴 RED, 🟡 YELLOW, 🟢 GREEN, etc.) on the EduShield V2." },
+      { title: "Step 2: Set Angle or Rotation Speed", body: "Use Normal Servo for <code>0–180 deg</code> angles or Rotating Servo for continuous spin direction and speed (%)." }
+    ]
+  },
+  car: {
+    ja: [
+      { title: "ステップ 1: 左右のタイヤをモーター端子へ接続", body: "左モーターを <b>Motor 1 (J10)</b>、右モーターを <b>Motor 2 (J11)</b> に接続します。" },
+      { title: "ステップ 2: カーモードブロックで簡単操縦", body: "<b>「🚗 カーモード」</b>ブロックで前進・後退・左折・右折・停止を選ぶだけで2輪ロボットを動かせます。" }
+    ],
+    en: [
+      { title: "Step 1: Connect Left & Right DC Motors", body: "Wire the left wheel motor to <b>Motor 1 (J10)</b> and the right wheel motor to <b>Motor 2 (J11)</b>." },
+      { title: "Step 2: Drive with Car Mode Blocks", body: "Use the <b>🚗 Car mode</b> block to drive Forward, Backward, Turn Left/Right, or Stop." }
+    ]
+  }
+};
+
+let activeTutTopic = 'sheets';
+let activeTutIndex = 0;
+
 function closeAllModals() { document.querySelectorAll('.modal-overlay').forEach(m => { m.style.display = 'none'; }); }
 
-function openTutorial(tab) {
+function openStepTutorial(topic) {
+  activeTutTopic = topic;
+  activeTutIndex = 0;
+  document.getElementById('tutModalTitle').textContent = t('learn.' + topic);
   document.getElementById('tutorialModal').style.display = 'flex';
-  ['sheets', 'ble', 'servo', 'car'].forEach(name => {
-    const el = document.getElementById('tab' + name.charAt(0).toUpperCase() + name.slice(1));
-    if (el) el.className = (name === tab) ? 'active' : '';
-  });
-  document.getElementById('tutorialContent').innerHTML = t('tut.' + tab);
+  renderTutorialStep();
+}
+
+function stepTutorial(delta) {
+  const steps = TUTORIAL_STEPS[activeTutTopic][lang];
+  const nextIdx = activeTutIndex + delta;
+  if (nextIdx >= steps.length) {
+    document.getElementById('tutorialModal').style.display = 'none';
+    return;
+  }
+  activeTutIndex = Math.max(0, nextIdx);
+  renderTutorialStep();
+}
+
+function renderTutorialStep() {
+  const steps = TUTORIAL_STEPS[activeTutTopic][lang];
+  const step = steps[activeTutIndex];
+  const imgHtml = step.img ? `<img src="${step.img}" style="max-width:100%; max-height:220px; border-radius:6px; border:1px solid #cbd5e1; margin-top:10px; display:block;">` : '';
+  document.getElementById('tutorialStepCard').innerHTML = `<h4>${step.title}</h4><p>${step.body}</p>${imgHtml}`;
+  document.getElementById('tutorialStepCard').innerHTML = `<h4>${step.title}</h4><p>${step.body}</p>`;
+  document.getElementById('tutStepIndicator').textContent = t('tut.step', { cur: activeTutIndex + 1, total: steps.length });
+  const prevBtn = document.getElementById('btnTutPrev');
+  const nextBtn = document.getElementById('btnTutNext');
+  prevBtn.textContent = t('tut.prev');
+  prevBtn.style.visibility = activeTutIndex === 0 ? 'hidden' : 'visible';
+  nextBtn.textContent = (activeTutIndex === steps.length - 1) ? t('tut.finish') : t('tut.next');
 }
 
 function openScheduleModal() {
@@ -118,6 +230,11 @@ function applyScheduleToBlock(sec, logs = 24) {
     target.initSvg();
     target.render();
     target.moveBy(30, 30);
+    const urlBlk = workspace.newBlock('edushield_text_url');
+    urlBlk.setShadow(true);
+    urlBlk.initSvg();
+    urlBlk.render();
+    target.getInput('URL').connection.connect(urlBlk.outputConnection);
   }
   const customConn = target.getInput('CUSTOM_TIMING').connection;
   if (customConn && customConn.isConnected()) customConn.disconnect();
@@ -194,7 +311,7 @@ function downloadMacCsv() {
 }
 
 // =====================================================================
-// 3. BLOCKS: structure lives here, words come from t()
+// 3. BLOCKS: compact labels + snap-in URL/Text block for small Chromebooks
 // =====================================================================
 const opts = (prefix, values) => values.map(v => [t(`${prefix}.${v}`), String(v)]);
 
@@ -203,24 +320,37 @@ function defineBlocks() {
   Blockly.common.defineBlocksWithJsonArray([
     {
       "type": "edushield_sheets_log",
+      "inputsInline": false,
       "message0": t('blk.sheets_log.m0'),
       "args0": [
-        { "type": "field_input", "name": "URL", "text": "https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.111=1&entry.222=2" },
+        { "type": "input_value", "name": "URL", "check": "String" }
+      ],
+      "message1": t('blk.sheets_log.m1_time'),
+      "args1": [
         { "type": "field_dropdown", "name": "PERIOD", "options": SCHEDULE_SECS.map(s => [t(`sched.${s}.int`), String(s)]) },
         { "type": "field_number", "name": "MAX_LOGS", "value": 45, "min": 1, "max": 100000, "precision": 1 },
         { "type": "field_label_serializable", "name": "MAX_HINT", "text": "" }
       ],
-      "message1": t('blk.sheets_log.custom'),
-      "args1": [
+      "message2": t('blk.sheets_log.custom'),
+      "args2": [
         { "type": "input_value", "name": "CUSTOM_TIMING", "check": "Timing" }
       ],
-      "message2": t('blk.sheets_log.m1'),
-      "args2": [
+      "message3": t('blk.sheets_log.m1'),
+      "args3": [
         { "type": "input_value", "name": "S1" },
         { "type": "input_value", "name": "S2" },
         { "type": "input_value", "name": "S3" }
       ],
       "previousStatement": null, "nextStatement": null, "colour": 140
+    },
+    {
+      "type": "edushield_text_url",
+      "message0": t('blk.text_url.m0'),
+      "args0": [
+        { "type": "field_input", "name": "TEXT", "text": "https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.111=1" }
+      ],
+      "output": "String",
+      "colour": 160
     },
     {
       "type": "edushield_custom_time",
@@ -332,7 +462,8 @@ function buildToolbox() {
     kind: 'categoryToolbox',
     contents: [
       { kind: 'category', name: t('cat.sheets'), colour: '140', contents: [
-        { kind: 'block', type: 'edushield_sheets_log' },
+        { kind: 'block', type: 'edushield_sheets_log', inputs: { URL: { shadow: { type: 'edushield_text_url' } } } },
+        { kind: 'block', type: 'edushield_text_url' },
         { kind: 'block', type: 'edushield_custom_time' },
         { kind: 'block', type: 'edushield_sensor_read' },
         { kind: 'block', type: 'edushield_light' }
@@ -403,12 +534,22 @@ function refreshAllHints() {
   });
 }
 
+function toggleRightPanel() {
+  const r = document.getElementById('right');
+  const btn = document.getElementById('drawerToggle');
+  const hidden = (r.style.display === 'none');
+  r.style.display = hidden ? 'flex' : 'none';
+  btn.textContent = hidden ? '⟩' : '⟨';
+  Blockly.svgResize(workspace);
+}
+
 // =====================================================================
 // 4. PYTHON GENERATORS (language-independent)
 // =====================================================================
 const gen = python.pythonGenerator;
+gen.forBlock['edushield_text_url'] = (b) => [JSON.stringify(b.getFieldValue('TEXT')), python.Order.ATOMIC];
 gen.forBlock['edushield_sheets_log'] = (b) => {
-  const url = JSON.stringify(b.getFieldValue('URL'));
+  const url = gen.valueToCode(b, 'URL', python.Order.NONE) || '""';
   const { period, maxLogs } = getTiming(b);
   const s1 = gen.valueToCode(b, 'S1', python.Order.NONE) || 'None';
   const s2 = gen.valueToCode(b, 'S2', python.Order.NONE) || 'None';
@@ -444,7 +585,6 @@ async function loadFirmware() {
   }
 }
 
-// Replaces {{NAME}} placeholders in a firmware template; unknown names fail loudly
 function fillTemplate(src, vars) {
   return src.replace(/\{\{(\w+)\}\}/g, (m, k) => {
     if (!(k in vars)) throw new Error(`firmware template: unknown placeholder ${m}`);
@@ -547,8 +687,6 @@ async function connectSerial() {
 
 async function installBleListenerOverUsb() {
   if (activeMode !== "usb" || !writer) { alert(t('alert.needUsb')); return; }
-  // Sent as one Python string literal. JSON.stringify output is a valid Python literal,
-  // so quotes, backslashes and newlines reach the board intact.
   const installCmd = `\x03\x03\x05f=open('boot.py','w')\nf.write(${JSON.stringify(FIRMWARE.ble_boot)})\nf.close()\nexec(open('boot.py').read())\n\x04`;
   await sendRawToBoard(installCmd);
   alert(t('alert.bleInstalled'));
@@ -616,7 +754,6 @@ function refreshCode() {
   try { localStorage.setItem('plazmaWorkspaceAutoSave', JSON.stringify(Blockly.serialization.workspaces.save(workspace))); } catch (e) {}
 }
 
-// Supports ChromeOS / Google Drive direct file overwrite via showSaveFilePicker
 async function saveBlocksFile() {
   const jsonStr = JSON.stringify(Blockly.serialization.workspaces.save(workspace), null, 2);
   if ('showSaveFilePicker' in window) {
@@ -683,6 +820,9 @@ async function setLang(l) {
   });
   refreshCode();
 }
-function toggleLang() { setLang(lang === 'ja' ? 'en' : 'ja').catch(showFatal); }
+function toggleLang() {
+  const next = { ja: 'ja-hira', 'ja-hira': 'en', en: 'ja' }[lang] || 'ja';
+  setLang(next).catch(showFatal);
+}
 
 setLang(lang).catch(showFatal);

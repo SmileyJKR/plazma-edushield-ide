@@ -7,6 +7,7 @@ header h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap:
 .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 button { background: #10b981; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; transition: opacity 0.15s; }
 button:hover { opacity: 0.9; }
+button.learn { background: #ea580c; }
 button.connect { background: #3b82f6; }
 button.blesetup { background: #0284c7; }
 button.ble { background: #6366f1; }
@@ -16,25 +17,51 @@ button.help { background: #f59e0b; }
 button.mac { background: #0d9488; }
 button.admin { background: #4f46e5; }
 button.lang { background: #64748b; }
-/* Pure hover dropdowns (no focus-within overlap!) */
+
+/* Hover dropdown menus with cursor bridge */
 .menu-group { position: relative; display: inline-block; padding-bottom: 6px; margin-bottom: -6px; }
-.menu-content { display: none; position: absolute; right: 0; top: 100%; background: #1e293b; min-width: 215px; border-radius: 8px; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.45); z-index: 1000; flex-direction: column; gap: 5px; border: 1px solid #475569; }
+.menu-content { display: none; position: absolute; right: 0; top: 100%; background: #1e293b; min-width: 225px; border-radius: 8px; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.45); z-index: 1000; flex-direction: column; gap: 5px; border: 1px solid #475569; }
 .menu-group:hover .menu-content { display: flex; }
 .menu-content button { width: 100%; text-align: left; padding: 8px 10px; }
+
+/* Keep Blockly text input fields compact on 10"-11" Chromebook screens */
+.blocklyHtmlInput { max-width: 240px !important; }
+
 #main { display: flex; flex: 1; min-height: 0; }
 #blocklyDiv { flex: 2; height: 100%; }
-#right { flex: 1; display: flex; flex-direction: column; min-width: 320px; border-left: 2px solid #cbd5e1; }
+#right { flex: 1; display: flex; flex-direction: column; min-width: 300px; border-left: 2px solid #cbd5e1; }
 #codePanel { flex: 2; background: #0f172a; color: #38bdf8; padding: 12px; font-family: monospace; font-size: 12px; white-space: pre-wrap; overflow-y: auto; margin: 0; }
 #consoleHeader { background: #1e293b; color: #cbd5e1; font-size: 12px; padding: 4px 12px; font-weight: bold; border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
 #console { flex: 1; background: #020617; color: #4ade80; padding: 10px 12px; font-family: monospace; font-size: 12px; white-space: pre-wrap; overflow-y: auto; margin: 0; }
+
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 999; justify-content: center; align-items: center; }
-.modal-box { background: white; width: 700px; max-width: 94vw; max-height: 86vh; border-radius: 10px; padding: 20px; overflow-y: auto; box-shadow: 0 15px 30px rgba(0,0,0,0.35); color: #1e293b; }
+.modal-box { background: white; width: 640px; max-width: 94vw; max-height: 86vh; border-radius: 10px; padding: 20px; overflow-y: auto; box-shadow: 0 15px 30px rgba(0,0,0,0.35); color: #1e293b; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
 .modal-header h3 { margin: 0; }
-.tab-btns { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-.tab-btns button { background: #e2e8f0; color: #1e293b; }
-.tab-btns button.active { background: #2563eb; color: white; }
+
+/* Step-by-step tutorial wizard card */
+.step-card { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 8px; padding: 18px; min-height: 150px; font-size: 15px; line-height: 1.65; }
+.step-card h4 { margin: 0 0 10px 0; color: #1d4ed8; font-size: 17px; }
+.wizard-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+
 table.data-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
 table.data-table th, table.data-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
 table.data-table th { background: #f1f5f9; }
-input.text-in { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 260px; font-size: 13px; }
+input.text-in { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 240px; font-size: 13px; }
+
+#drawerToggle {
+  background: #1e293b;
+  color: #94a3b8;
+  border: none;
+  border-left: 1px solid #cbd5e1;
+  border-right: 1px solid #334155;
+  width: 18px;
+  padding: 0;
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#drawerToggle:hover { background: #334155; color: white; }

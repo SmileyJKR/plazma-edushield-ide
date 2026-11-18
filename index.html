@@ -7,7 +7,6 @@
   <script src="https://unpkg.com/blockly@11.2.1/blockly.min.js"></script>
   <script src="https://unpkg.com/blockly@11.2.1/python_compressed.js"></script>
   <link rel="stylesheet" href="styles.css">
-
 </head>
 <body>
   <div id="fatal"></div>
@@ -18,11 +17,21 @@
       <span class="badge" id="userBadge">👤 guest@open.ed.jp</span>
     </h2>
     <div class="toolbar">
+      <!-- 0. Step-by-Step Learn / Tutorial Dropdown ("学ぶ" / "Tutorial") -->
+      <div class="menu-group">
+        <button class="learn" data-i18n="menu.learn"></button>
+        <div class="menu-content">
+          <button class="learn" data-i18n="learn.sheets" onclick="openStepTutorial('sheets')"></button>
+          <button class="learn" data-i18n="learn.ble" onclick="openStepTutorial('ble')"></button>
+          <button class="learn" data-i18n="learn.servo" onclick="openStepTutorial('servo')"></button>
+          <button class="learn" data-i18n="learn.car" onclick="openStepTutorial('car')"></button>
+        </div>
+      </div>
+
       <!-- 1. Guides & Admin Dropdown -->
       <div class="menu-group">
         <button class="help" data-i18n="menu.guides"></button>
         <div class="menu-content">
-          <button class="help" data-i18n="btn.help" onclick="openTutorial('sheets')"></button>
           <button class="help" data-i18n="btn.sched" onclick="openScheduleModal()"></button>
           <button class="mac" data-i18n="btn.mac" onclick="openMacModal()"></button>
           <button class="admin" data-i18n="btn.admin" onclick="openAdminModal()"></button>
@@ -59,6 +68,7 @@
 
   <div id="main">
     <div id="blocklyDiv"></div>
+    <button id="drawerToggle" onclick="toggleRightPanel()" title="Toggle Code Panel">⟩</button>
     <div id="right">
       <pre id="codePanel"></pre>
       <div id="consoleHeader">
@@ -68,21 +78,21 @@
       <pre id="console"></pre>
     </div>
   </div>
-
-  <!-- 1. Tutorial modal -->
+  <!-- 1. Step-by-Step Flip Wizard Tutorial Modal -->
   <div class="modal-overlay" id="tutorialModal" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 data-i18n="tut.title"></h3>
+        <h3 id="tutModalTitle">📖 ステップガイド</h3>
         <button class="stop" onclick="document.getElementById('tutorialModal').style.display='none'">✕</button>
       </div>
-      <div class="tab-btns">
-        <button id="tabSheets" data-i18n="tut.tab.sheets" onclick="openTutorial('sheets')"></button>
-        <button id="tabBle" data-i18n="tut.tab.ble" onclick="openTutorial('ble')"></button>
-        <button id="tabServo" data-i18n="tut.tab.servo" onclick="openTutorial('servo')"></button>
-        <button id="tabCar" data-i18n="tut.tab.car" onclick="openTutorial('car')"></button>
+      <div id="tutorialStepCard" class="step-card"></div>
+      <div class="wizard-footer">
+        <span id="tutStepIndicator" style="font-weight:bold; color:#475569;"></span>
+        <div style="display:flex; gap:8px;">
+          <button class="lang" id="btnTutPrev" onclick="stepTutorial(-1)"></button>
+          <button class="connect" id="btnTutNext" onclick="stepTutorial(1)"></button>
+        </div>
       </div>
-      <div id="tutorialContent"></div>
     </div>
   </div>
 
