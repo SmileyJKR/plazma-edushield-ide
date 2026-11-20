@@ -735,11 +735,15 @@ async function connectSerial() {
 
 async function installBleListenerOverUsb() {
   if (activeMode !== "usb" || !writer) { alert(t('alert.needUsb')); return; }
-  const installCmd = `\x03\x03\x05f=open('boot.py','w')\nf.write(${JSON.stringify(FIRMWARE.ble_boot)})\nf.close()\nexec(open('boot.py').read())\n\x04`;
+  const installCmd = [
+    "\x03\x03\x05",
+    `f=open('edushield.py','w')\nf.write(${JSON.stringify(buildHeader())})\nf.close()\n`,
+    `f=open('boot.py','w')\nf.write(${JSON.stringify(FIRMWARE.ble_boot)})\nf.close()\n`,
+    "exec(open('boot.py').read())\n\x04"
+  ].join("");
   await sendRawToBoard(installCmd);
   alert(t('alert.bleInstalled'));
 }
-
 async function connectBle() {
   if (!('bluetooth' in navigator)) { alert(t('alert.noBle')); return; }
   try {
@@ -762,18 +766,25 @@ async function connectBle() {
 
 async function sendRawToBoard(text) {
   const bytes = encoder.encode(text);
-  if (activeMode === "usb" && writer) {
-    for (let i = 0; i < bytes.length; i += 128) {
-      await writer.write(bytes.slice(i, i + 128));
-      await sleep(15);
-    }
+  try {
+    if (activeMode === "usb" && writer) {
+      for (let i = 0; i < bytes.length; i += 128) {
+        await writer.write(bytes.slice(i, i + 128));
+        await sleep(15);
+      }
   } else if (activeMode === "ble" && bleTxChar) {
-    for (let i = 0; i < bytes.length; i += 100) {
-      await bleTxChar.writeValue(bytes.slice(i, i + 100));
-      await sleep(25);
+    const useNoResp = bleTxChar.properties && bleTxChar.properties.writeWithoutResponse;
+    for (let i = 0; i < bytes.length; i += 20) {
+      const chunk = bytes.slice(i, i + 20);
+      if (useNoResp) await bleTxChar.writeValueWithoutResponse(chunk);
+      else await bleTxChar.writeValue(chunk);
+      await sleep(40);
     }
   } else {
-    alert(t('alert.needConn'));
+      alert(t('alert.needConn'));
+    }
+  } catch (e) {
+    consoleSay('[Send Error] ' + e);
   }
 }
 
@@ -783,7 +794,8 @@ async function runCode() {
     await sleep(150);
     await sendRawToBoard("\x05" + currentCode.replace(/\n/g, "\r\n") + "\x04");
   } else if (activeMode === "ble") {
-    await sendRawToBoard(currentCode + "\x04");
+  const slimBleCode = "from edushield import *\n" + gen.workspaceToCode(workspace);
+  await sendRawToBoard(slimBleCode + "\x04");
   } else {
     alert(t('alert.needConnCode', { code: currentCode }));
   }
