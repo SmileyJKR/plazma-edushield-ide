@@ -84,11 +84,60 @@ async function loadLanguage(l) {
   I18N[l] = await res.json();
 }
 
+const BLOCKLY_MSG_HIRA = {
+  CONTROLS_IF_MSG_IF: "もし",
+  CONTROLS_IF_MSG_THEN: "なら",
+  CONTROLS_IF_MSG_ELSE: "そうでなければ",
+  CONTROLS_IF_MSG_ELSEIF: "そうでなく もし",
+  CONTROLS_IF_IF_TITLE_IF: "もし",
+  CONTROLS_IF_ELSEIF_TITLE_ELSEIF: "そうでなく もし",
+  CONTROLS_IF_ELSE_TITLE_ELSE: "そうでなければ",
+  CONTROLS_REPEAT_TITLE: "%1 かい くりかえす",
+  CONTROLS_REPEAT_INPUT_DO: "する",
+  LOGIC_OPERATION_AND: "かつ",
+  LOGIC_OPERATION_OR: "または",
+  LOGIC_NEGATE_TITLE: "%1 ではない",
+  LOGIC_BOOLEAN_TRUE: "しん (true)",
+  LOGIC_BOOLEAN_FALSE: "ぎ (false)",
+  MATH_RANDOM_INT_TITLE: "%1 から %2 までの らんすう",
+  MATH_CHANGE_TITLE: "%1 を %2 ずつ ふやす",
+  NEW_VARIABLE: "へんすうを つくる...",
+  NEW_VARIABLE_TITLE: "あたらしい へんすうの なまえ:",
+  RENAME_VARIABLE: "へんすうの なまえを かえる...",
+  RENAME_VARIABLE_TITLE: "「%1」の なまえを かえる:",
+  DELETE_VARIABLE: "へんすう「%1」を けす",
+  DELETE_VARIABLE_CONFIRMATION: "%1 かしょで つかわれている へんすう「%2」を けしますか？",
+  VARIABLES_SET: "%1 を %2 に する",
+  VARIABLES_GET_CREATE_SET: "「%1 を 〜 に する」を つくる",
+  VARIABLES_DEFAULT_NAME: "かず",
+  DUPLICATE_BLOCK: "ふくせい (コピー)",
+  ADD_COMMENT: "コメントを つける",
+  REMOVE_COMMENT: "コメントを けす",
+  EXTERNAL_INPUTS: "がいぶ にゅうりょく",
+  INLINE_INPUTS: "インライン にゅうりょく",
+  COLLAPSE_BLOCK: "ブロックを ちいさくする",
+  EXPAND_BLOCK: "ブロックを ひろげる",
+  COLLAPSE_ALL: "すべての ブロックを ちいさくする",
+  EXPAND_ALL: "すべての ブロックを ひろげる",
+  DELETE_BLOCK: "ブロックを けす",
+  DELETE_X_BLOCKS: "%1 こ の ブロックを けす",
+  DISABLE_BLOCK: "ブロックを むこうに する",
+  ENABLE_BLOCK: "ブロックを ゆうこうに する",
+  CLEAN_UP: "ブロックを せいりする",
+  UNDO: "もとに もどす",
+  REDO: "やりなおす"
+};
+
 function loadBlocklyMsg(l) {
   return new Promise((resolve) => {
     const s = document.createElement('script');
     s.src = `https://unpkg.com/blockly@${BLOCKLY_VER}/msg/${l === 'ja-hira' ? 'ja' : l}.js`;
-    s.onload = resolve;
+    s.onload = () => {
+      if (l === 'ja-hira' && window.Blockly && Blockly.Msg) {
+        Object.assign(Blockly.Msg, BLOCKLY_MSG_HIRA);
+      }
+      resolve();
+    };
     s.onerror = resolve;
     document.head.appendChild(s);
   });
@@ -198,11 +247,10 @@ function stepTutorial(delta) {
 }
 
 function renderTutorialStep() {
-  const steps = TUTORIAL_STEPS[activeTutTopic][lang];
+  const steps = TUTORIAL_STEPS[activeTutTopic][lang] || TUTORIAL_STEPS[activeTutTopic].ja;
   const step = steps[activeTutIndex];
   const imgHtml = step.img ? `<img src="${step.img}" style="max-width:100%; max-height:220px; border-radius:6px; border:1px solid #cbd5e1; margin-top:10px; display:block;">` : '';
   document.getElementById('tutorialStepCard').innerHTML = `<h4>${step.title}</h4><p>${step.body}</p>${imgHtml}`;
-  document.getElementById('tutorialStepCard').innerHTML = `<h4>${step.title}</h4><p>${step.body}</p>`;
   document.getElementById('tutStepIndicator').textContent = t('tut.step', { cur: activeTutIndex + 1, total: steps.length });
   const prevBtn = document.getElementById('btnTutPrev');
   const nextBtn = document.getElementById('btnTutNext');
@@ -791,6 +839,46 @@ function exportPythonFile() {
   a.click();
 }
 
+function loadDemoProject() {
+  if (!workspace) return;
+  workspace.clear();
+  const loop = workspace.newBlock('edushield_forever');
+  const log = workspace.newBlock('edushield_sheets_log');
+  const url = workspace.newBlock('edushield_text_url');
+  const s1 = workspace.newBlock('edushield_sensor_read');
+  const s2 = workspace.newBlock('edushield_light');
+  [loop, log, url, s1, s2].forEach(b => { b.initSvg(); b.render(); });
+  loop.moveBy(30, 30);
+  loop.getInput('DO').connection.connect(log.previousConnection);
+  log.getInput('URL').connection.connect(url.outputConnection);
+  log.getInput('S1').connection.connect(s1.outputConnection);
+  log.getInput('S2').connection.connect(s2.outputConnection);
+  refreshAllHints();
+  refreshCode();
+}
+
+function copyShareLink() {
+  const json = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
+  const encoded = btoa(unescape(encodeURIComponent(json)));
+  const shareUrl = `${location.origin}${location.pathname}#p=${encoded}`;
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    consoleSay("[Share] Copied project share link!");
+    alert(lang === 'en'
+      ? "✅ Share link copied! Paste it into Google Classroom so classmates can open your blocks."
+      : "✅ 共有リンクをコピーしました！Google Classroomなどに貼り付けるとクラスのみんなが開けます。");
+  });
+}
+
+function loadSharedFromHash() {
+  if (!location.hash.startsWith('#p=')) return false;
+  try {
+    const json = decodeURIComponent(escape(atob(location.hash.slice(3))));
+    Blockly.serialization.workspaces.load(JSON.parse(json), workspace);
+    history.replaceState(null, '', location.pathname);
+    return true;
+  } catch (e) { console.warn('Invalid share hash', e); return false; }
+}
+
 async function setLang(l) {
   await loadLanguage(l);
   await loadFirmware();
@@ -806,7 +894,9 @@ async function setLang(l) {
   closeAllModals();
   applyStaticText();
   workspace = Blockly.inject('blocklyDiv', { toolbox: buildToolbox(), grid: { spacing: 20, length: 3, colour: '#ccc', snap: true }, zoom: { controls: true, wheel: true }, trashcan: true });
-  if (saved) { try { Blockly.serialization.workspaces.load(saved, workspace); } catch (e) { console.warn('Could not restore saved blocks', e); } }
+  if (!loadSharedFromHash() && saved) {
+    try { Blockly.serialization.workspaces.load(saved, workspace); } catch (e) { console.warn('Could not restore saved blocks', e); }
+  }
   refreshAllHints();
   workspace.addChangeListener((e) => {
     if (e.isUiEvent) return;

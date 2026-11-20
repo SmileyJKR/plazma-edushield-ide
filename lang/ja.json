@@ -35,6 +35,8 @@
   "btn.run": "▶ 実行",
   "btn.stop": "■ 停止",
   "btn.lang": "ひらがな",
+  "btn.demo": "🎓 サンプル読込",
+  "btn.share": "📤 共有リンクをコピー",
 
   "mac.title": "🔍 教育委員会(BoE) Wi-Fi申請用 MACアドレス一括取得ツール",
   "mac.get": "⚡ 現在のボードのMACを取得 (USB)",

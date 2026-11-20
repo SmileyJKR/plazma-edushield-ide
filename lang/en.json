@@ -35,6 +35,8 @@
   "btn.run": "▶ Run",
   "btn.stop": "■ Stop",
   "btn.lang": "日本語",
+  "btn.demo": "🎓 Load Demo Blocks",
+  "btn.share": "📤 Copy Share Link",
 
   "mac.title": "🔍 Board of Education (BoE) Wi-Fi application: MAC address collector",
   "mac.get": "⚡ Get MAC of the connected board (USB)",

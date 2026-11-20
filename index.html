@@ -42,12 +42,13 @@
       <div class="menu-group">
         <button class="file" data-i18n="menu.files"></button>
         <div class="menu-content">
+          <button class="file" data-i18n="btn.demo" onclick="loadDemoProject()"></button>
+          <button class="file" data-i18n="btn.share" onclick="copyShareLink()"></button>
           <button class="file" data-i18n="btn.save" onclick="saveBlocksFile()"></button>
           <button class="file" data-i18n="btn.load" onclick="document.getElementById('fileInput').click()"></button>
           <button class="file" data-i18n="btn.exportPy" onclick="exportPythonFile()"></button>
         </div>
       </div>
-      <input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadBlocksFile(event)">
 
       <!-- 3. Connect Board Dropdown -->
       <div class="menu-group">

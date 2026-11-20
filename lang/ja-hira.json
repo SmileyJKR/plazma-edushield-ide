@@ -35,6 +35,8 @@
   "btn.run": "▶ うごかす",
   "btn.stop": "■ とめる",
   "btn.lang": "English",
+  "btn.demo": "🎓 サンプルを よみこむ",
+  "btn.share": "📤 きょうゆう リンクを コピー",
 
   "mac.title": "🔍 Wi-Fi しんせいよう MACアドレス いちらん",
   "mac.get": "⚡ いまの ボードの MACを しらべる (USB)",
