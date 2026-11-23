@@ -673,6 +673,18 @@ function consoleSay(msg) {
   el.scrollTop = el.scrollHeight;
 }
 
+function handleDisconnect(reason) {
+  if (activeMode === "none") return;
+  activeMode = "none";
+  port = null;
+  writer = null;
+  reader = null;
+  bleDevice = null;
+  bleTxChar = null;
+  renderStatus();
+  consoleSay(`[Connection] Disconnected (${reason}).`);
+}
+
 function sendToGoogleFormsOrSheets(rawUrl, s1, s2, s3) {
   if (rawUrl.includes('docs.google.com/forms')) {
     const baseUrl = rawUrl.split('?')[0].replace(/\/viewform.*$/, '/formResponse');
@@ -721,14 +733,25 @@ async function connectSerial() {
   try {
     port = await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
+    port.addEventListener('disconnect', () => handleDisconnect('USB unplugged'));
     writer = port.writable.getWriter();
     activeMode = "usb";
     renderStatus();
     const dec = new TextDecoder();
     reader = port.readable.getReader();
     (async () => {
-      try { while (true) { const { value, done } = await reader.read(); if (done) break; logConsole(dec.decode(value)); } }
-      catch (e) {} finally { reader.releaseLock(); }
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          logConsole(dec.decode(value));
+        }
+      } catch (e) {
+        // Expected when USB cable is pulled mid-read
+      } finally {
+        try { reader.releaseLock(); } catch (e) {}
+        handleDisconnect('USB closed');
+      }
     })();
   } catch (e) { alert(t('alert.usbError', { e })); }
 }
@@ -744,6 +767,7 @@ async function installBleListenerOverUsb() {
   await sendRawToBoard(installCmd);
   alert(t('alert.bleInstalled'));
 }
+
 async function connectBle() {
   if (!('bluetooth' in navigator)) { alert(t('alert.noBle')); return; }
   try {
@@ -751,6 +775,7 @@ async function connectBle() {
       filters: [{ namePrefix: 'PLAZMA' }],
       optionalServices: [NUS_SERVICE]
     });
+    bleDevice.addEventListener('gattserverdisconnected', () => handleDisconnect('BLE disconnected'));
     const server = await bleDevice.gatt.connect();
     const service = await server.getPrimaryService(NUS_SERVICE);
     bleTxChar = await service.getCharacteristic(NUS_RX_CHAR);
@@ -772,19 +797,22 @@ async function sendRawToBoard(text) {
         await writer.write(bytes.slice(i, i + 128));
         await sleep(15);
       }
-  } else if (activeMode === "ble" && bleTxChar) {
-    const useNoResp = bleTxChar.properties && bleTxChar.properties.writeWithoutResponse;
-    for (let i = 0; i < bytes.length; i += 20) {
-      const chunk = bytes.slice(i, i + 20);
-      if (useNoResp) await bleTxChar.writeValueWithoutResponse(chunk);
-      else await bleTxChar.writeValue(chunk);
-      await sleep(40);
-    }
-  } else {
+    } else if (activeMode === "ble" && bleTxChar) {
+      const useNoResp = bleTxChar.properties && bleTxChar.properties.writeWithoutResponse;
+      for (let i = 0; i < bytes.length; i += 20) {
+        const chunk = bytes.slice(i, i + 20);
+        if (useNoResp) await bleTxChar.writeValueWithoutResponse(chunk);
+        else await bleTxChar.writeValue(chunk);
+        await sleep(40);
+      }
+    } else {
       alert(t('alert.needConn'));
     }
   } catch (e) {
     consoleSay('[Send Error] ' + e);
+    if (String(e).includes('disconnected') || String(e).includes('closed') || String(e).includes('NetworkError')) {
+      handleDisconnect('Write failed');
+    }
   }
 }
 
