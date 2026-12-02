@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLAZMA Tutorials</title>
+  <style>
+    body { font-family: 'Segoe UI', Meiryo, sans-serif; margin: 0; background: #f8fafc; color: #1e293b; line-height: 1.6; }
+    header { background: #0f172a; color: #fff; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    header a { color: #fff; text-decoration: none; background: #334155; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+    header a.active { background: #3b82f6; }
+    main { max-width: 860px; margin: 20px auto; padding: 0 16px 40px; }
+    .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; font-weight: bold; font-size: 12px; padding: 3px 10px; border-radius: 99px; }
+    h1 { margin: 8px 0 6px; font-size: 24px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px 20px; margin-top: 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    .card h2 { margin: 0 0 8px; font-size: 17px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+    figure { margin: 12px 0; }
+    figure img { max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; display: block; }
+    .img-missing { background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 8px; padding: 28px 16px; text-align: center; color: #475569; font-size: 13px; }
+    ul.callouts { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px 14px 10px 28px; border-radius: 0 6px 6px 0; margin: 10px 0 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+    th { background: #f1f5f9; }
+    .ex-list { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 10px; }
+    .ex-list a { display: block; padding: 10px 12px; border-radius: 6px; text-decoration: none; border: 1px solid #cbd5e1; color: #0f172a; font-weight: bold; }
+    .ex-list a.ready { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .ex-list a.disabled { background: #f8fafc; color: #94a3b8; pointer-events: none; font-weight: normal; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong id="siteTitle">PLAZMA Tutorials</strong>
+    <nav>
+      <a id="navEx0" href="?ex=0&lang=en">Example 0</a>
+      <a id="navEx1" href="?ex=1&lang=en">Example 1</a>
+      <a id="backToIde" href="index.html">← IDE</a>
+    </nav>
+  </header>
+  <main id="content">Loading...</main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const exId = params.get('ex') || '0';
+    const lang = params.get('lang') || 'en';
+
+    fetch(`tutorials/${lang}.json`, { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error(`tutorials/${lang}.json (${r.status})`); return r.json(); })
+      .then(data => {
+        const ui = data.ui, ex = data.examples[exId] || data.examples['0'];
+        document.title = `${ex.title} — ${ui.siteTitle}`;
+        document.getElementById('siteTitle').textContent = ui.siteTitle;
+        document.getElementById('backToIde').textContent = ui.backToIde;
+        document.getElementById('navEx0').textContent = ui.navEx0;
+        document.getElementById('navEx1').textContent = ui.navEx1;
+        document.getElementById('navEx0').classList.toggle('active', exId === '0');
+        document.getElementById('navEx1').classList.toggle('active', exId === '1');
+
+        const el = document.getElementById('content');
+        el.innerHTML = `<span class="badge">${ex.badge}</span><h1>${ex.title}</h1><p>${ex.intro}</p>`;
+
+        ex.sections.forEach(s => {
+          const card = document.createElement('section');
+          card.className = 'card';
+          let html = `<h2>${s.heading}</h2><p>${s.body}</p>`;
+
+          if (s.image) {
+            html += `<figure>
+              <img src="${s.image}" alt="${s.imageAlt || ''}"
+                onerror="this.outerHTML='<div class=\\'img-missing\\'>${ui.imgPlaceholder} <code>${s.image}</code><br><small>${s.imageAlt || ''}</small></div>'">
+            </figure>`;
+          }
+          if (s.callouts) html += `<ul class="callouts">${s.callouts.map(c => `<li>${c}</li>`).join('')}</ul>`;
+          if (s.steps) html += `<ol>${s.steps.map(st => `<li>${st}</li>`).join('')}</ol>`;
+          if (s.table) {
+            html += `<table><thead><tr>${s.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+          }
+          if (s.links) {
+            html += `<ul class="ex-list">${s.links.map(l =>
+              `<li><a class="${l.ready ? 'ready' : 'disabled'}" href="${l.href}">${l.label}${l.ready ? '' : ' — ' + ui.futureNote}</a></li>`
+            ).join('')}</ul>`;
+          }
+          card.innerHTML = html;
+          el.appendChild(card);
+        });
+      })
+      .catch(err => { document.getElementById('content').textContent = 'Error loading tutorial: ' + err; });
+  </script>
+</body>
+</html>

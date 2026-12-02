@@ -1,0 +1,117 @@
+{
+  "ui": {
+    "siteTitle": "PLAZMA EduShield V2 — Tutorials",
+    "backToIde": "← Back to Blockly IDE",
+    "navEx0": "Example 0: Board Layout",
+    "navEx1": "Example 1: Data Logger",
+    "imgPlaceholder": "Image slot (drop photo/diagram here):",
+    "futureNote": "Coming soon — planned after template review"
+  },
+  "examples": {
+    "0": {
+      "badge": "Page Example 0",
+      "title": "EduShield V2 Board Layout & Port Guide",
+      "intro": "Overview of the EduShield V2 connectors, voltage rails, future color coding, and assigned sensors.",
+      "sections": [
+        {
+          "heading": "1. Board Configuration & Future Color Coding",
+          "body": "Each 4-pin port on the EduShield V2 will be color-coded on mass-production boards so students can match Blockly port colors directly to the hardware.",
+          "image": "tutorials/img/ex0_board.png",
+          "imageAlt": "Annotated photo of the EduShield V2 board layout",
+          "callouts": [
+            "8 standard 4-pin sensor/actuator ports (J1–J8) — see the table below for 3.3V vs. 5V power and color assignments",
+            "Onboard parts: Blue LED (D1 / GPIO 1), Button (SW1 / GPIO 14), Light Sensor (R1 / GPIO 15)",
+            "J12 (3-pin): Servo header (prototype boards use 5V / Signal / GND — use a 5V 4-pin port or jumper adapter until the next PCB revision)",
+            "J10 & J11 (2-pin): DC Motors (future)"
+          ]
+        },
+        {
+          "heading": "2. Sensor-to-Connector Reference",
+          "body": "Match each sensor to its assigned port, voltage rail, and Blockly port color:",
+          "table": {
+            "headers": ["Port", "Future Color", "Voltage", "GPIO", "Assigned Sensor / Module"],
+            "rows": [
+              ["J1", "🔴 RED", "5V", "GPIO 4", "Temp & Humidity Sensor (DHT11)"],
+              ["J2", "🟡 TBD", "5V", "TBD", "5V Sensor / Expansion (GPIO check pending)"],
+              ["J3", "🟢 TBD", "3.3V", "TBD", "3.3V Sensor / Expansion (GPIO check pending)"],
+              ["J4", "⚪ WHITE", "3.3V", "GPIO 6", "3.3V Sensor / Expansion"],
+              ["J5", "🔵 BLUE", "5V", "GPIO 8", "AI Camera / I2C Sensor"],
+              ["J6", "⚫ TBD", "5V", "TBD", "5V Sensor / Expansion (GPIO check pending)"],
+              ["J7", "🟠 ORANGE", "5V", "GPIO 14", "Digital Sensor (shared with onboard SW1)"],
+              ["J8", "🟣 PURPLE", "5V", "GPIO 12", "PIR Motion Sensor (HC-SR501)"],
+              ["J12", "⚙️ Servo (3-pin)", "5V", "TBD", "Micro Servo Motor (SG90) — prototype pinout: 5V / Signal / GND"]
+            ]
+          }
+        },
+        {
+          "heading": "3. Tutorial Index (Examples 1–10)",
+          "body": "Select a tutorial below to open the step-by-step guide:",
+          "links": [
+            { "label": "Example 1 — Temp & Humidity Data Logger (Google Spreadsheet)", "href": "?ex=1&lang=en", "ready": true },
+            { "label": "Example 2 — Blinking the On-Board LED (to be ordered as Tutorial #1)", "href": "#", "ready": false },
+            { "label": "Example 3 — Turning On the On-Board LED When Light Sensor Senses Darkness", "href": "#", "ready": false },
+            { "label": "Example 4 — [Planned]", "href": "#", "ready": false },
+            { "label": "Example 5 — [Planned]", "href": "#", "ready": false },
+            { "label": "Example 6 — [Planned]", "href": "#", "ready": false },
+            { "label": "Example 7 — [Planned]", "href": "#", "ready": false },
+            { "label": "Example 8 — [Planned]", "href": "#", "ready": false },
+            { "label": "Example 9 — [Planned]", "href": "#", "ready": false },
+            { "label": "Example 10 — [Planned]", "href": "#", "ready": false }
+          ]
+        }
+      ]
+    },
+    "1": {
+      "badge": "Example 1",
+      "title": "Temp & Humidity Data Logger with Google Spreadsheet",
+      "intro": "Connect the DHT11 sensor to the EduShield V2 and automatically log live temperature and humidity readings to Google Sheets.",
+      "sections": [
+        {
+          "heading": "1. Wiring the Sensor",
+          "body": "Plug the DHT11 temperature & humidity sensor into the RED port (J1 / GPIO 4, 5V), then connect the ESP32-S3 to your Chromebook or PC via USB.",
+          "image": "tutorials/img/ex1_wiring.png",
+          "imageAlt": "DHT11 connected to Port J1 (RED) on EduShield V2",
+          "callouts": [
+            "Port: J1 — 🔴 RED (GPIO 4, 5V)",
+            "Ensure the white 4-pin plug is seated firmly until it clicks"
+          ]
+        },
+        {
+          "heading": "2. Coding Blocks Layout",
+          "body": "Assemble the blocks below in the PLAZMA Blockly IDE. Snap the Google Form URL block into the Log to Form block and attach Temperature and Humidity sensor blocks set to 🔴 RED.",
+          "image": "tutorials/img/ex1_blocks.png",
+          "imageAlt": "Blockly code layout for Google Sheets data logger",
+          "callouts": [
+            "Use the 📊 Log to Form block from the Sheets category",
+            "Set Value 1 to RED Temperature and Value 2 to RED Humidity"
+          ]
+        },
+        {
+          "heading": "3. Setting Up Google Spreadsheet",
+          "body": "Create a Google Form linked to a Google Sheet so the IDE can send sensor readings without complex API keys:",
+          "steps": [
+            "Create a new Google Form in Google Drive with Short Answer questions (e.g., Temperature, Humidity).",
+            "Open the Responses tab, click Link to Sheets to generate your spreadsheet, then click Publish.",
+            "Click ⋮ (More) → Get pre-filled link, enter dummy numbers (1, 2) in each box, and click Get link → Copy link.",
+            "Paste the copied link into the 🔗 Link URL / Text block inside the IDE."
+          ]
+        },
+        {
+          "heading": "4. How to Recognize Maximum Logging Time",
+          "body": "Total logging duration equals (Interval × Max Logs). The green Log to Form block automatically calculates and displays the total time right next to the count—or click Guides → Logging Schedule to pick a classroom preset (e.g., Every 1 min × 45 logs = 45 min class period; Every 30 min × 48 logs = 24 hours).",
+          "image": "tutorials/img/ex1_schedule.png",
+          "imageAlt": "Logging schedule presets and total duration indicator"
+        },
+        {
+          "heading": "5. How to Start Data Logging",
+          "body": "Follow these steps to begin recording live data:",
+          "steps": [
+            "Click 🔌 Connect → 1. Connect USB and select your ESP32-S3 board.",
+            "Click ▶ Run in the top toolbar.",
+            "Watch the console panel for [Google Form] Sent confirmation and verify new rows appearing in your Google Sheet."
+          ]
+        }
+      ]
+    }
+  }
+}

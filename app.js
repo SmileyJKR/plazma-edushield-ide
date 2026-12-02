@@ -37,7 +37,13 @@ const FALLBACK_I18N = {
     "blk.sheets_log.m0": "📊 フォーム記録 %1 間隔 %2 (最大 %3 回) %4",
     "blk.sheets_log.custom": "⏱️ カスタム時間 (任意): %1",
     "blk.sheets_log.m1": "項目1 %1 項目2 %2 項目3 %3",
-    "blk.text_url.m0": "🔗 リンク先URL / 文字列 %1"
+    "blk.text_url.m0": "🔗 リンク先URL / 文字列 %1",
+    "btn.flashMp": "🔧 4. MicroPython 書き込み (初回)",
+    "flash.title": "🔧 MicroPython 書き込み (ESP32-S3)",
+    "flash.intro": "初めて使うボードやUSB接続できない場合は、ここからMicroPythonをインストールします。（現在のUSB接続は自動で切断されます）",
+    "flash.start": "⚡ MicroPython をインストール / リセット",
+    "flash.unsupported": "Chrome または Edge で開いてください。",
+    "flash.bootHint": "※ 新品のボードが表示されない場合は、BOOTボタンを押しながらRSTを1回押し、BOOTを離してからやり直してください。"
   },
   en: {
     "menu.learn": "📖 Tutorial ▾",
@@ -52,7 +58,21 @@ const FALLBACK_I18N = {
     "blk.sheets_log.m0": "📊 Log to Form %1 Every %2 (Max %3 ) %4",
     "blk.sheets_log.custom": "⏱️ Custom timing (optional): %1",
     "blk.sheets_log.m1": "Value 1 %1 Value 2 %2 Value 3 %3",
-    "blk.text_url.m0": "🔗 Link URL / Text %1"
+    "blk.text_url.m0": "🔗 Link URL / Text %1",
+    "btn.flashMp": "🔧 4. Flash MicroPython (Setup)",
+    "flash.title": "🔧 Install / Reset MicroPython (ESP32-S3)",
+    "flash.intro": "Use this for a brand-new board or if USB will not connect. Any active USB connection is disconnected automatically.",
+    "flash.start": "⚡ Install / Reset MicroPython",
+    "flash.unsupported": "Please use Chrome or Edge to install firmware.",
+    "flash.bootHint": "Tip: If a blank board does not appear, hold BOOT, tap RST once, then release BOOT."
+  },
+  "ja-hira": {
+      "btn.flashMp": "🔧 4. MicroPython かきこみ (しょかい)",
+      "flash.title": "🔧 MicroPython かきこみ (ESP32-S3)",
+      "flash.intro": "はじめて つかう ボードや せつぞく できない ときは、ここから インストール します。",
+      "flash.start": "⚡ MicroPython を インストール",
+      "flash.unsupported": "Chrome か Edge で ひらいて ください。",
+      "flash.bootHint": "ボードが でない ときは、BOOT を おしながら RST を 1かい おして ください。"
   }
 };
 
@@ -683,6 +703,21 @@ function handleDisconnect(reason) {
   bleTxChar = null;
   renderStatus();
   consoleSay(`[Connection] Disconnected (${reason}).`);
+}
+
+async function disconnectSerial() {
+  if (activeMode !== "usb") return;
+  const p = port, r = reader, w = writer;
+  try { if (r) await r.cancel(); } catch (e) {}
+  try { if (r) r.releaseLock(); } catch (e) {}
+  try { if (w) w.releaseLock(); } catch (e) {}
+  try { if (p) await p.close(); } catch (e) {}
+  handleDisconnect('Closed for firmware flash');
+}
+
+async function openFlashModal() {
+  await disconnectSerial();
+  document.getElementById('flashModal').style.display = 'flex';
 }
 
 function sendToGoogleFormsOrSheets(rawUrl, s1, s2, s3) {
