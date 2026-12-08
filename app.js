@@ -5,8 +5,8 @@
 // =====================================================================
 // 0. CONFIG & PRACTICAL CLASSROOM SCHEDULE PRESETS
 // =====================================================================
-const PORT_PINS = { RED: 4, YELLOW: 16, GREEN: 2, WHITE: 6, BLUE: 8, BLACK: 47, ORANGE: 14, PURPLE: 12 };
-const PINS = { led: 1, sw1: 14, pir: 12, ldr: 15, motor1: [38, 39], motor2: [40, 41] };
+const PORT_PINS = { RED: 4, YELLOW: 17, GREEN: 1, WHITE: 6, BLUE: 8, BLACK: 21, ORANGE: 14, PURPLE: 12 };
+const PINS = { led: 1, sw1: 14, pir: 12, ldr: 15, motor1: [42, 41], motor2: [40, 39] };
 const SCHEDULE_SECS = [5, 60, 300, 600, 1800, 3600, 10800, 21600, 43200, 86400];
 const SCHEDULE_PRESETS = [
   { sec: 5,     logs: 12 },  // 1 min total (Quick classroom test)
@@ -763,8 +763,28 @@ function logConsole(text) {
   });
 }
 
+function checkMicroPythonInstalled() {
+  try {
+    if (localStorage.getItem('plazmaMpInstalled') === 'yes') return true;
+  } catch (e) {}
+
+  const msg = lang === 'en'
+    ? 'Have you already installed MicroPython on this ESP32-S3 board?\n\nOK = Yes (do not ask again)\nCancel = No (open MicroPython installer)'
+    : lang === 'ja-hira'
+      ? 'このボードに MicroPython は いれてありますか？\n\nOK = はい（つぎから きかない）\nキャンセル = いいえ（インストール がめんを ひらく）'
+      : 'このESP32-S3ボードにMicroPythonはインストール済みですか？\n\nOK = はい（次回から表示しない）\nキャンセル = いいえ（MicroPython書き込み画面を開く）';
+
+  if (confirm(msg)) {
+    try { localStorage.setItem('plazmaMpInstalled', 'yes'); } catch (e) {}
+    return true;
+  }
+  openFlashModal();
+  return false;
+}
+
 async function connectSerial() {
   if (!('serial' in navigator)) { alert(t('alert.noSerial')); return; }
+  if (!checkMicroPythonInstalled()) return;
   try {
     port = await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
@@ -828,9 +848,9 @@ async function sendRawToBoard(text) {
   const bytes = encoder.encode(text);
   try {
     if (activeMode === "usb" && writer) {
-      for (let i = 0; i < bytes.length; i += 128) {
-        await writer.write(bytes.slice(i, i + 128));
-        await sleep(15);
+      for (let i = 0; i < bytes.length; i += 32) {
+        await writer.write(bytes.slice(i, i + 32));
+        await sleep(25);
       }
     } else if (activeMode === "ble" && bleTxChar) {
       const useNoResp = bleTxChar.properties && bleTxChar.properties.writeWithoutResponse;
@@ -854,11 +874,15 @@ async function sendRawToBoard(text) {
 async function runCode() {
   if (activeMode === "usb") {
     await sendRawToBoard("\x03\x03");
-    await sleep(150);
-    await sendRawToBoard("\x05" + currentCode.replace(/\n/g, "\r\n") + "\x04");
+    await sleep(200);
+    await sendRawToBoard("\x05");
+    await sleep(80);
+    await sendRawToBoard(currentCode.replace(/\r?\n/g, "\r") + "\r");
+    await sleep(80);
+    await sendRawToBoard("\x04");
   } else if (activeMode === "ble") {
-  const slimBleCode = "from edushield import *\n" + gen.workspaceToCode(workspace);
-  await sendRawToBoard(slimBleCode + "\x04");
+    const slimBleCode = "from edushield import *\n" + gen.workspaceToCode(workspace);
+    await sendRawToBoard(slimBleCode + "\x04");
   } else {
     alert(t('alert.needConnCode', { code: currentCode }));
   }

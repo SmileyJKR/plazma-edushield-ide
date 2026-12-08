@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PLAZMA Tutorials</title>
+  <title>PLAZMA チュートリアル</title>
   <style>
     body { font-family: 'Segoe UI', Meiryo, sans-serif; margin: 0; background: #f8fafc; color: #1e293b; line-height: 1.6; }
     header { background: #0f172a; color: #fff; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     header nav { display: flex; gap: 8px; flex-wrap: wrap; }
     header a { color: #fff; text-decoration: none; background: #334155; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
     header a.active { background: #3b82f6; }
+    header a.lang-btn { background: #0ea5e9; }
     main { max-width: 860px; margin: 20px auto; padding: 0 16px 40px; }
     .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; font-weight: bold; font-size: 12px; padding: 3px 10px; border-radius: 99px; }
     h1 { margin: 8px 0 6px; font-size: 24px; }
@@ -30,19 +31,22 @@
 </head>
 <body>
   <header>
-    <strong id="siteTitle">PLAZMA Tutorials</strong>
+    <strong id="siteTitle">PLAZMA チュートリアル</strong>
     <nav>
-      <a id="navEx0" href="?ex=0&lang=en">Example 0</a>
-      <a id="navEx1" href="?ex=1&lang=en">Example 1</a>
+      <a id="navEx0" href="?ex=0&lang=ja">Example 0</a>
+      <a id="navEx1" href="?ex=1&lang=ja">Example 1</a>
+      <a id="navEx2" href="?ex=2&lang=ja">Example 2</a>
+      <a id="langToggle" class="lang-btn" href="?ex=0&lang=en">EN</a>
       <a id="backToIde" href="index.html">← IDE</a>
     </nav>
   </header>
-  <main id="content">Loading...</main>
+  <main id="content">読み込み中...</main>
 
   <script>
     const params = new URLSearchParams(location.search);
     const exId = params.get('ex') || '0';
-    const lang = params.get('lang') || 'en';
+    const lang = params.get('lang') === 'en' ? 'en' : 'ja';
+    document.documentElement.lang = lang;
 
     fetch(`tutorials/${lang}.json`, { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error(`tutorials/${lang}.json (${r.status})`); return r.json(); })
@@ -51,10 +55,18 @@
         document.title = `${ex.title} — ${ui.siteTitle}`;
         document.getElementById('siteTitle').textContent = ui.siteTitle;
         document.getElementById('backToIde').textContent = ui.backToIde;
-        document.getElementById('navEx0').textContent = ui.navEx0;
-        document.getElementById('navEx1').textContent = ui.navEx1;
-        document.getElementById('navEx0').classList.toggle('active', exId === '0');
-        document.getElementById('navEx1').classList.toggle('active', exId === '1');
+
+        ['0', '1', '2'].forEach(id => {
+          const link = document.getElementById(`navEx${id}`);
+          link.textContent = ui[`navEx${id}`] || `Example ${id}`;
+          link.href = `?ex=${id}&lang=${lang}`;
+          link.classList.toggle('active', exId === id);
+        });
+
+        const nextLang = lang === 'ja' ? 'en' : 'ja';
+        const toggle = document.getElementById('langToggle');
+        toggle.textContent = lang === 'ja' ? 'EN' : '日本語';
+        toggle.href = `?ex=${exId}&lang=${nextLang}`;
 
         const el = document.getElementById('content');
         el.innerHTML = `<span class="badge">${ex.badge}</span><h1>${ex.title}</h1><p>${ex.intro}</p>`;

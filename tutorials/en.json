@@ -4,6 +4,7 @@
     "backToIde": "← Back to Blockly IDE",
     "navEx0": "Example 0: Board Layout",
     "navEx1": "Example 1: Data Logger",
+    "navEx2": "Example 2: Blink LED",
     "imgPlaceholder": "Image slot (drop photo/diagram here):",
     "futureNote": "Coming soon — planned after template review"
   },
@@ -31,15 +32,15 @@
           "table": {
             "headers": ["Port", "Future Color", "Voltage", "GPIO", "Assigned Sensor / Module"],
             "rows": [
-              ["J1", "🔴 RED", "5V", "GPIO 4", "Temp & Humidity Sensor (DHT11)"],
-              ["J2", "🟡 TBD", "5V", "TBD", "5V Sensor / Expansion (GPIO check pending)"],
-              ["J3", "🟢 TBD", "3.3V", "TBD", "3.3V Sensor / Expansion (GPIO check pending)"],
-              ["J4", "⚪ WHITE", "3.3V", "GPIO 6", "3.3V Sensor / Expansion"],
-              ["J5", "🔵 BLUE", "5V", "GPIO 8", "AI Camera / I2C Sensor"],
-              ["J6", "⚫ TBD", "5V", "TBD", "5V Sensor / Expansion (GPIO check pending)"],
+              ["J1", "🔴 RED", "5V", "GPIO 4 (Pin 4: GPIO 5)", "Temp & Humidity Sensor (DHT11)"],
+              ["J2", "🟡 YELLOW", "5V", "GPIO 17 (Pin 4: GPIO 16)", "5V Sensor / Expansion"],
+              ["J3", "🟢 GREEN", "3.3V", "GPIO 1 (Pin 4: GPIO 2)", "3.3V Digital Port (Pin 3 shared with D1 LED)"],
+              ["J4", "⚪ WHITE", "3.3V", "GPIO 6 (Pin 4: GPIO 7)", "3.3V Sensor / Expansion"],
+              ["J5", "🔵 BLUE", "5V", "GPIO 8 (Pin 4: GPIO 9)", "AI Camera / I2C Sensor (shared with J13)"],
+              ["J6", "⚫ BLACK", "5V", "GPIO 21 (Pin 4: GPIO 47)", "5V Sensor / Expansion"],
               ["J7", "🟠 ORANGE", "5V", "GPIO 14", "Digital Sensor (shared with onboard SW1)"],
               ["J8", "🟣 PURPLE", "5V", "GPIO 12", "PIR Motion Sensor (HC-SR501)"],
-              ["J12", "⚙️ Servo (3-pin)", "5V", "TBD", "Micro Servo Motor (SG90) — prototype pinout: 5V / Signal / GND"]
+              ["J12", "⚙️ Servo (3-pin)", "5V", "GPIO 3 / 12", "Micro Servo (SG90) — prototype pinout: 5V / Signal / GND"]
             ]
           }
         },
@@ -48,8 +49,8 @@
           "body": "Select a tutorial below to open the step-by-step guide:",
           "links": [
             { "label": "Example 1 — Temp & Humidity Data Logger (Google Spreadsheet)", "href": "?ex=1&lang=en", "ready": true },
-            { "label": "Example 2 — Blinking the On-Board LED (to be ordered as Tutorial #1)", "href": "#", "ready": false },
-            { "label": "Example 3 — Turning On the On-Board LED When Light Sensor Senses Darkness", "href": "#", "ready": false },
+            { "label": "Example 2 — Blinking the On-Board LED (to be ordered as Tutorial #1)", "href": "#", "ready": true },
+            { "label": "Example 2 — Blinking the On-Board LED (to be ordered as Tutorial #1)", "href": "?ex=2&lang=en", "ready": true },
             { "label": "Example 4 — [Planned]", "href": "#", "ready": false },
             { "label": "Example 5 — [Planned]", "href": "#", "ready": false },
             { "label": "Example 6 — [Planned]", "href": "#", "ready": false },
@@ -109,6 +110,42 @@
             "Click 🔌 Connect → 1. Connect USB and select your ESP32-S3 board.",
             "Click ▶ Run in the top toolbar.",
             "Watch the console panel for [Google Form] Sent confirmation and verify new rows appearing in your Google Sheet."
+          ]
+        }
+      ]
+    },
+    "2": {
+      "badge": "Example 2",
+      "title": "Blinking the On-Board LED (D1)",
+      "intro": "Turn the built-in blue LED (D1) on and off repeatedly—no external wires or sensors required.",
+      "sections": [
+        {
+          "heading": "1. Hardware Check (No Wiring Needed)",
+          "body": "The EduShield V2 includes a built-in blue LED (D1) wired to GPIO 1. Simply plug your ESP32-S3 into your Chromebook or PC via USB.",
+          "image": "tutorials/img/ex0_board.jpg",
+          "imageAlt": "EduShield V2 showing onboard blue LED D1",
+          "callouts": [
+            "On-board LED: D1 (GPIO 1)",
+            "Note: On prototype boards, D1 shares GPIO 1 with Port J3 (GREEN)"
+          ]
+        },
+        {
+          "heading": "2. Coding Blocks Layout",
+          "body": "Build a simple loop that turns the on-board LED ON, waits 1 second, turns it OFF, and waits 1 second.",
+          "image": "tutorials/img/ex2_blocks.png",
+          "imageAlt": "Blockly code layout for blinking the on-board LED",
+          "callouts": [
+            "Place a Repeat / Forever loop around the LED and Wait blocks",
+            "Use Set On-Board LED (D1) ON → Wait 1 sec → Set On-Board LED (D1) OFF → Wait 1 sec"
+          ]
+        },
+        {
+          "heading": "3. Run Your Program",
+          "body": "Upload and watch the LED blink:",
+          "steps": [
+            "Click 🔌 Connect → 1. Connect USB and select your ESP32-S3 board.",
+            "Click ▶ Run in the top toolbar.",
+            "Confirm the blue D1 LED blinks steadily once per second. Try changing the wait time to 0.2 seconds to make it blink faster!"
           ]
         }
       ]
