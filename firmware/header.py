@@ -10,10 +10,21 @@ LDR = ADC(Pin({{LDR_PIN}}))
 M1 = (Pin({{M1_A}}, Pin.OUT), Pin({{M1_B}}, Pin.OUT))
 M2 = (Pin({{M2_A}}, Pin.OUT), Pin({{M2_B}}, Pin.OUT))
 I2C_BUS = SoftI2C(sda=Pin(8), scl=Pin(9))
-I2C_BUS = SoftI2C(sda=Pin(8), scl=Pin(9))
 SONAR_TRIG = Pin(41, Pin.OUT)   
 SONAR_ECHO = Pin(40, Pin.IN)    
 
+_dht_cache = {}
+
+def _read_dht11(pin_num):
+    now = time.ticks_ms()
+    cached = _dht_cache.get(pin_num)
+    if cached and time.ticks_diff(now, cached[0]) < 2000:
+        return cached[1], cached[2]
+    d = dht.DHT11(Pin(pin_num))
+    d.measure()
+    t_val, h_val = d.temperature(), d.humidity()
+    _dht_cache[pin_num] = (now, t_val, h_val)
+    return t_val, h_val
 
 def set_servo_angle(port_color, deg):
     pwm = PWM(Pin(PORTS[port_color]), freq=50)
@@ -47,19 +58,13 @@ def read_sensor(port_color, stype):
     pin_num = PORTS[port_color]
     if stype == 'TEMP':
         try:
-            data = I2C_BUS.readfrom_mem(0x48, 0x00, 2)
-            raw = (data[0] << 8) | data[1]
-            if raw >= 0x8000:
-                raw -= 0x10000
-            return round((raw >> 7) * 0.5, 1)
+            return _read_dht11(pin_num)[0]
         except Exception as e:
-            print('TEMP_I2C_ERR:', e)
+            print('TEMP_DHT_ERR:', e)
             return None
     if stype == 'HUMID':
         try:
-            d = dht.DHT11(Pin(pin_num))
-            d.measure()
-            return d.humidity()
+            return _read_dht11(pin_num)[1]
         except Exception as e:
             print('HUMID_ERR:', e)
             return None
@@ -69,6 +74,7 @@ def read_sensor(port_color, stype):
     if stype == 'LIGHT':
         return round((raw / 4095.0) * 100.0, 1)
     return raw
+
 
 def start_ble_rc(ble_name, servo_port):
     print(f'BLE_READY|{ble_name}|Servo:{servo_port}')
