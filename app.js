@@ -540,10 +540,17 @@ function buildToolbox() {
         { kind: 'block', type: 'edushield_servo_angle', inputs: { ANGLE: { shadow: { type: 'math_number', fields: { NUM: 90 } } } } },
         { kind: 'block', type: 'edushield_servo_rot', inputs: { SPEED: { shadow: { type: 'math_number', fields: { NUM: 50 } } } } }
       ]},
-      { kind: 'category', name: t('cat.car'), colour: '15', contents: [
+            { kind: 'category', name: t('cat.car'), colour: '15', contents: [
         { kind: 'block', type: 'edushield_car_mode' },
-        { kind: 'block', type: 'edushield_dc_single' },
-        { kind: 'block', type: 'edushield_led' }
+        { kind: 'block', type: 'edushield_dc_single' }
+      ]},
+      { kind: 'category', name: t('cat.sensors'), colour: '230', contents: [
+        { kind: 'block', type: 'edushield_led' },
+        { kind: 'block', type: 'edushield_sensor_compare', inputs: { VAL: { shadow: { type: 'math_number', fields: { NUM: 100 } } } } },
+        { kind: 'block', type: 'edushield_sensor_read' },
+        { kind: 'block', type: 'edushield_button' },
+        { kind: 'block', type: 'edushield_pir' },
+        { kind: 'block', type: 'edushield_light' }
       ]},
       { kind: 'category', name: t('cat.sensors'), colour: '230', contents: [
         { kind: 'block', type: 'edushield_sensor_compare', inputs: { VAL: { shadow: { type: 'math_number', fields: { NUM: 100 } } } } },
@@ -769,18 +776,19 @@ function checkMicroPythonInstalled() {
   } catch (e) {}
 
   const msg = lang === 'en'
-    ? 'Have you already installed MicroPython on this ESP32-S3 board?\n\nOK = Yes (do not ask again)\nCancel = No (open MicroPython installer)'
+    ? 'Install MicroPython on this board?\n\nOK = Yes, install it now.\nCancel = Already installed, skip (do not ask again).'
     : lang === 'ja-hira'
-      ? 'このボードに MicroPython は いれてありますか？\n\nOK = はい（つぎから きかない）\nキャンセル = いいえ（インストール がめんを ひらく）'
-      : 'このESP32-S3ボードにMicroPythonはインストール済みですか？\n\nOK = はい（次回から表示しない）\nキャンセル = いいえ（MicroPython書き込み画面を開く）';
+      ? 'このボードに MicroPython を インストール しますか？\n\nOK = はい。インストール して ください。\nキャンセル = もう いれてあるので スキップ します。'
+      : 'このボードにMicroPythonをインストールしますか？\n\nOK = はい。インストールしてください。\nCancel = もうインストール済みなのでスキップします。';
 
   if (confirm(msg)) {
-    try { localStorage.setItem('plazmaMpInstalled', 'yes'); } catch (e) {}
-    return true;
+    openFlashModal();
+    return false;
   }
-  openFlashModal();
-  return false;
+  try { localStorage.setItem('plazmaMpInstalled', 'yes'); } catch (e) {}
+  return true;
 }
+
 
 async function connectSerial() {
   if (!('serial' in navigator)) { alert(t('alert.noSerial')); return; }

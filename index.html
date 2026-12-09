@@ -136,24 +136,6 @@
     </div>
   </div>
 
-  <!-- 5. Flash MicroPython modal -->
-  <div class="modal-overlay" id="flashModal" onclick="if(event.target===this)this.style.display='none'">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 data-i18n="flash.title"></h3>
-        <button class="stop" onclick="document.getElementById('flashModal').style.display='none'">✕</button>
-      </div>
-      <p style="font-size:13px; margin-top:0;" data-i18n="flash.intro"></p>
-      <div style="margin:14px 0;">
-        <esp-web-install-button manifest="./firmware/manifest.json">
-          <button slot="activate" id="flash-micropython-btn" class="flash" type="button" data-i18n="flash.start"></button>
-          <span slot="unsupported" style="color:#dc2626; font-weight:bold; font-size:13px;" data-i18n="flash.unsupported"></span>
-        </esp-web-install-button>
-      </div>
-      <p style="font-size:12px; color:#475569; margin-bottom:0;" data-i18n="flash.bootHint"></p>
-    </div>
-  </div>
-
   <!-- 4. Domain whitelist & SSO modal -->
   <div class="modal-overlay" id="adminModal" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal-box">
@@ -178,6 +160,24 @@
         <button class="connect" data-i18n="admin.sso" onclick="simulateGoogleSso()"></button>
         <span id="ssoStatus" style="font-size:13px; font-weight:bold;"></span>
       </div>
+    </div>
+  </div>
+
+  <!-- 5. Flash MicroPython modal -->
+  <div class="modal-overlay" id="flashModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="flash.title"></h3>
+        <button class="stop" onclick="document.getElementById('flashModal').style.display='none'">✕</button>
+      </div>
+      <p style="font-size:13px; margin-top:0;" data-i18n="flash.intro"></p>
+      <div style="margin:14px 0;">
+        <esp-web-install-button manifest="./firmware/manifest.json">
+          <button slot="activate" id="flash-micropython-btn" class="flash" type="button" data-i18n="flash.start"></button>
+          <span slot="unsupported" style="color:#dc2626; font-weight:bold; font-size:13px;" data-i18n="flash.unsupported"></span>
+        </esp-web-install-button>
+      </div>
+      <p style="font-size:12px; color:#475569; margin-bottom:0;" data-i18n="flash.bootHint"></p>
     </div>
   </div>
 

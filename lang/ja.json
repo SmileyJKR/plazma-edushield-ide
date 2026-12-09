@@ -127,7 +127,7 @@
   "cat.sheets": "📊 Googleフォーム記録",
   "cat.servo": "⚙️ サーボモーター (色別)",
   "cat.car": "🚗 カーモード・DCモーター",
-  "cat.sensors": "📡 色別センサー (単位付)",
+  "cat.sensors": "📡 センサー・LED など",
   "cat.ble_ai": "📱 スマホBLE・📷 AIカメラ",
   "cat.logic": "🔁 ロジック・ループ",
   "cat.math": "🔢 計算・数字",

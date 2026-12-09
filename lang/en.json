@@ -127,7 +127,7 @@
   "cat.sheets": "📊 Google Forms logging",
   "cat.servo": "⚙️ Servo motors",
   "cat.car": "🚗 Car mode & DC motors",
-  "cat.sensors": "📡 Color-port sensors",
+  "cat.sensors": "Sensors & LED",
   "cat.ble_ai": "📱 BLE RC & 📷 AI Camera",
   "cat.logic": "🔁 Logic & loops",
   "cat.math": "🔢 Math & numbers",
