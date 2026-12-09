@@ -552,13 +552,6 @@ function buildToolbox() {
         { kind: 'block', type: 'edushield_pir' },
         { kind: 'block', type: 'edushield_light' }
       ]},
-      { kind: 'category', name: t('cat.sensors'), colour: '230', contents: [
-        { kind: 'block', type: 'edushield_sensor_compare', inputs: { VAL: { shadow: { type: 'math_number', fields: { NUM: 100 } } } } },
-        { kind: 'block', type: 'edushield_sensor_read' },
-        { kind: 'block', type: 'edushield_button' },
-        { kind: 'block', type: 'edushield_pir' },
-        { kind: 'block', type: 'edushield_light' }
-      ]},
       { kind: 'category', name: t('cat.ble_ai'), colour: '200', contents: [
         { kind: 'block', type: 'edushield_ble_rc' },
         { kind: 'block', type: 'edushield_ai_camera' }
