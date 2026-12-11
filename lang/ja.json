@@ -148,7 +148,7 @@
   "blk.led.m0": "💡 LED (D1) %1",
   "blk.button.m0": "🔘 スイッチ (SW1) 押された",
   "blk.pir.m0": "🚶 人感センサー (PIR J12)",
-  "blk.light.m0": "☀️ 光センサー (R1)",
+  "blk.light.m0": "☀️ 基板上の光センサー (R1)",
   "blk.ble_rc.m0": "📱 BLEラジコン名 %1 サーボ %2",
   "blk.ai_cam.m0": "📷 AIカメラ (%1) が %2 認識",
   "blk.forever.m0": "🔁 ずっと繰り返す",

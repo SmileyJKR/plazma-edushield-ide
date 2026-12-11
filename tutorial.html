@@ -18,8 +18,10 @@
     .card h2 { margin: 0 0 8px; font-size: 17px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
     figure { margin: 12px 0; }
     figure img { max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; display: block; }
-    .img-missing { background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 8px; padding: 28px 16px; text-align: center; color: #475569; font-size: 13px; }
+    figcaption { font-size: 12px; color: #475569; margin-top: 4px; }
+    .img-missing { background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 8px; padding: 24px 16px; text-align: center; color: #475569; font-size: 13px; }
     ul.callouts { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px 14px 10px 28px; border-radius: 0 6px 6px 0; margin: 10px 0 0; }
+    ul.warnings { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px 10px 28px; border-radius: 0 6px 6px 0; margin: 10px 0 0; color: #78350f; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
     th { background: #f1f5f9; }
@@ -48,6 +50,23 @@
     const lang = params.get('lang') === 'en' ? 'en' : 'ja';
     document.documentElement.lang = lang;
 
+    function createFigure(src, alt, caption, ui) {
+      const fig = document.createElement('figure');
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = alt || '';
+      img.onerror = () => {
+        fig.innerHTML = `<div class="img-missing">${ui.imgPlaceholder} <code>${src}</code><br><small>${caption || alt || ''}</small></div>`;
+      };
+      fig.appendChild(img);
+      if (caption) {
+        const cap = document.createElement('figcaption');
+        cap.textContent = caption;
+        fig.appendChild(cap);
+      }
+      return fig;
+    }
+
     fetch(`tutorials/${lang}.json`, { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error(`tutorials/${lang}.json (${r.status})`); return r.json(); })
       .then(data => {
@@ -74,26 +93,52 @@
         ex.sections.forEach(s => {
           const card = document.createElement('section');
           card.className = 'card';
-          let html = `<h2>${s.heading}</h2><p>${s.body}</p>`;
+
+          const h2 = document.createElement('h2');
+          h2.textContent = s.heading;
+          card.appendChild(h2);
+
+          const p = document.createElement('p');
+          p.textContent = s.body;
+          card.appendChild(p);
 
           if (s.image) {
-            html += `<figure>
-              <img src="${s.image}" alt="${s.imageAlt || ''}"
-                onerror="this.outerHTML='<div class=\\'img-missing\\'>${ui.imgPlaceholder} <code>${s.image}</code><br><small>${s.imageAlt || ''}</small></div>'">
-            </figure>`;
+            card.appendChild(createFigure(s.image, s.imageAlt, s.imageCaption, ui));
           }
-          if (s.callouts) html += `<ul class="callouts">${s.callouts.map(c => `<li>${c}</li>`).join('')}</ul>`;
-          if (s.steps) html += `<ol>${s.steps.map(st => `<li>${st}</li>`).join('')}</ol>`;
+          if (Array.isArray(s.images)) {
+            s.images.forEach(im => card.appendChild(createFigure(im.src, im.alt, im.caption, ui)));
+          }
+          if (s.steps) {
+            const ol = document.createElement('ol');
+            ol.innerHTML = s.steps.map(st => `<li>${st}</li>`).join('');
+            card.appendChild(ol);
+          }
+          if (s.callouts) {
+            const ul = document.createElement('ul');
+            ul.className = 'callouts';
+            ul.innerHTML = s.callouts.map(c => `<li>${c}</li>`).join('');
+            card.appendChild(ul);
+          }
+          if (s.warnings) {
+            const ul = document.createElement('ul');
+            ul.className = 'warnings';
+            ul.innerHTML = s.warnings.map(w => `<li>${w}</li>`).join('');
+            card.appendChild(ul);
+          }
           if (s.table) {
-            html += `<table><thead><tr>${s.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-              <tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            const tbl = document.createElement('table');
+            tbl.innerHTML = `<thead><tr>${s.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            card.appendChild(tbl);
           }
           if (s.links) {
-            html += `<ul class="ex-list">${s.links.map(l =>
+            const ul = document.createElement('ul');
+            ul.className = 'ex-list';
+            ul.innerHTML = s.links.map(l =>
               `<li><a class="${l.ready ? 'ready' : 'disabled'}" href="${l.href}">${l.label}${l.ready ? '' : ' — ' + ui.futureNote}</a></li>`
-            ).join('')}</ul>`;
+            ).join('');
+            card.appendChild(ul);
           }
-          card.innerHTML = html;
           el.appendChild(card);
         });
       })
@@ -101,3 +146,4 @@
   </script>
 </body>
 </html>
+

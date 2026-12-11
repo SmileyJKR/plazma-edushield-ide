@@ -21,7 +21,7 @@
           "imageAlt": "Annotated photo of the EduShield V2 board layout",
           "callouts": [
             "8 standard 4-pin sensor/actuator ports (J1–J8) — see the table below for 3.3V vs. 5V power and color assignments",
-            "Onboard parts: Blue LED (D1 / GPIO 1), Button (SW1 / GPIO 14), Light Sensor (R1 / GPIO 15)",
+            "On-board parts: Blue LED (D1 / GPIO 1), Button (SW1 / GPIO 14), On-board Light Sensor (R1 / GPIO 15)",
             "J12 (3-pin): Servo header (prototype boards use 5V / Signal / GND — use a 5V 4-pin port or jumper adapter until the next PCB revision)",
             "J10 & J11 (2-pin): DC Motors (future)"
           ]
@@ -38,7 +38,7 @@
               ["J4", "⚪ WHITE", "3.3V", "GPIO 6 (Pin 4: GPIO 7)", "3.3V Sensor / Expansion"],
               ["J5", "🔵 BLUE", "5V", "GPIO 8 (Pin 4: GPIO 9)", "AI Camera / I2C Sensor (shared with J13)"],
               ["J6", "⚫ BLACK", "5V", "GPIO 21 (Pin 4: GPIO 47)", "5V Sensor / Expansion"],
-              ["J7", "🟠 ORANGE", "5V", "GPIO 14", "Digital Sensor (shared with onboard SW1)"],
+              ["J7", "🟠 ORANGE", "5V", "GPIO 14", "Digital Sensor (shared with on-board SW1)"],
               ["J8", "🟣 PURPLE", "5V", "GPIO 12", "PIR Motion Sensor (HC-SR501)"],
               ["J12", "⚙️ Servo (3-pin)", "5V", "GPIO 3 / 12", "Micro Servo (SG90) — prototype pinout: 5V / Signal / GND"]
             ]
@@ -49,8 +49,8 @@
           "body": "Select a tutorial below to open the step-by-step guide:",
           "links": [
             { "label": "Example 1 — Temp & Humidity Data Logger (Google Spreadsheet)", "href": "?ex=1&lang=en", "ready": true },
-            { "label": "Example 2 — Blinking the On-Board LED (to be ordered as Tutorial #1)", "href": "#", "ready": true },
-            { "label": "Example 2 — Blinking the On-Board LED (to be ordered as Tutorial #1)", "href": "?ex=2&lang=en", "ready": true },
+            { "label": "Example 2 — Blinking the On-Board LED (D1)", "href": "?ex=2&lang=en", "ready": true },
+            { "label": "Example 3 — Turn On LED When Dark (On-Board Light Sensor)", "href": "#", "ready": false },
             { "label": "Example 4 — [Planned]", "href": "#", "ready": false },
             { "label": "Example 5 — [Planned]", "href": "#", "ready": false },
             { "label": "Example 6 — [Planned]", "href": "#", "ready": false },
@@ -69,47 +69,84 @@
       "sections": [
         {
           "heading": "1. Wiring the Sensor",
-          "body": "Plug the DHT11 temperature & humidity sensor into the RED port (J1 / GPIO 4, 5V), then connect the ESP32-S3 to your Chromebook or PC via USB.",
+          "body": "With USB unplugged, connect the DHT11 temperature & humidity sensor to the RED port (J1 / GPIO 4, 5V), then plug the ESP32-S3 into your Chromebook or PC via USB.",
           "image": "tutorials/img/ex1_wiring.png",
           "imageAlt": "DHT11 connected to Port J1 (RED) on EduShield V2",
           "callouts": [
-            "Port: J1 — 🔴 RED (GPIO 4, 5V)",
-            "Ensure the white 4-pin plug is seated firmly until it clicks"
+            "Port: J1 — 🔴 RED (Pin 1: GND, Pin 2: +5V, Pin 3: GPIO 4 Signal)",
+            "Seat the connector firmly on both the board and sensor — a loose pin will cause [Errno 116] ETIMEDOUT errors"
+          ],
+          "warnings": [
+            "Always unplug USB power before changing or reseating sensor wires.",
+            "If using jumper wires with a 3-pin DHT11 module, match the printed pin labels rather than wire colors: J1 Pin 1 (GND) → sensor '-', J1 Pin 2 (+5V) → sensor '+', J1 Pin 3 (GPIO 4) → sensor 'S'. Reversing '+' and '-' can overheat and damage the sensor."
           ]
         },
         {
           "heading": "2. Coding Blocks Layout",
-          "body": "Assemble the blocks below in the PLAZMA Blockly IDE. Snap the Google Form URL block into the Log to Form block and attach Temperature and Humidity sensor blocks set to 🔴 RED.",
+          "body": "Assemble the blocks below in the PLAZMA Blockly IDE. Place the green Log to Form block inside a Repeat Forever loop so it keeps recording automatically, then attach the Google Form URL block and your sensor blocks.",
           "image": "tutorials/img/ex1_blocks.png",
-          "imageAlt": "Blockly code layout for Google Sheets data logger",
+          "imageAlt": "Blockly code layout with Repeat Forever loop wrapping the Google Sheets data logger block",
           "callouts": [
-            "Use the 📊 Log to Form block from the Sheets category",
-            "Set Value 1 to RED Temperature and Value 2 to RED Humidity"
+            "Important: Wrap 📊 Log to Form inside a 🔄 Repeat Forever loop — without the loop, it only runs once and stops",
+            "Set Value 1 to 🔴 RED Temperature (°C) and Value 2 to 🔴 RED Humidity (%) (you can also add the ☀️ On-Board Light Sensor (R1) to Value 3)",
+            "Quick no-wire test: Want to verify your Google Sheet link before wiring a sensor? Put ☀️ On-Board Light Sensor (R1) in Value 1 and leave Value 2 & 3 empty"
           ]
         },
         {
-          "heading": "3. Setting Up Google Spreadsheet",
-          "body": "Create a Google Form linked to a Google Sheet so the IDE can send sensor readings without complex API keys:",
+          "heading": "3. Setting Up Google Forms & Google Spreadsheet",
+          "body": "Create a Google Form linked to a Google Sheet so the IDE can send sensor readings without API keys or login popups:",
           "steps": [
-            "Create a new Google Form in Google Drive with Short Answer questions (e.g., Temperature, Humidity).",
-            "Open the Responses tab, click Link to Sheets to generate your spreadsheet, then click Publish.",
-            "Click ⋮ (More) → Get pre-filled link, enter dummy numbers (1, 2) in each box, and click Get link → Copy link.",
+            "Create a new Google Form in Google Drive and add Short Answer questions matching your sensors (e.g., 1. Temp, 2. Humid).",
+            "Turn OFF 'Required' on EVERY question (confirm no red * appears next to any question title).",
+            "Open the Responses tab, click Link to Sheets to create your spreadsheet, then click Publish.",
+            "In Publish options, set Responders to 'Anyone with the link'. Under Settings → Responses, make sure 'Limit to 1 response', sign-in restriction, and email collection are all OFF.",
+            "Click ⋮ (More) → Get pre-filled link, type dummy values (1, 2, etc.) into each question, and click Get link → Copy link.",
             "Paste the copied link into the 🔗 Link URL / Text block inside the IDE."
+          ],
+          "images": [
+            {
+              "src": "tutorials/img/ex1_form_required.png",
+              "alt": "Google Form questions showing Required toggle turned OFF",
+              "caption": "Step 2: Make sure Required is toggled OFF on every question."
+            },
+            {
+              "src": "tutorials/img/ex1_form_publish.png",
+              "alt": "Google Form Publish options set to Anyone with the link",
+              "caption": "Step 4: Publish the form and set Responders to Anyone with the link."
+            },
+            {
+              "src": "tutorials/img/ex1_form_prefill.png",
+              "alt": "Google Form menu showing Get pre-filled link",
+              "caption": "Step 5: Open ⋮ → Get pre-filled link, fill dummy numbers, and copy the link."
+            }
+          ],
+          "warnings": [
+            "If ANY question is left as 'Required', Google Forms silently rejects submissions whenever an unused slot is blank or a sensor temporarily returns None — the console will say Sent, but no rows will appear in Sheets.",
+            "Whenever you add or remove questions (for example, expanding from 2 sensors to 3), you MUST generate and paste a brand-new pre-filled link so the new entry ID is included."
           ]
         },
         {
-          "heading": "4. How to Recognize Maximum Logging Time",
-          "body": "Total logging duration equals (Interval × Max Logs). The green Log to Form block automatically calculates and displays the total time right next to the count—or click Guides → Logging Schedule to pick a classroom preset (e.g., Every 1 min × 45 logs = 45 min class period; Every 30 min × 48 logs = 24 hours).",
+          "heading": "4. Logging Intervals & Maximum Logging Time",
+          "body": "Total logging duration equals (Interval × Max Logs). Choose a classroom preset from the dropdown—the green Log to Form block automatically shows the total duration—or snap in the Custom Interval block to pick your own interval and log count.",
           "image": "tutorials/img/ex1_schedule.png",
-          "imageAlt": "Logging schedule presets and total duration indicator"
+          "imageAlt": "Logging schedule dropdown presets and total duration indicator",
+          "callouts": [
+            "Classroom presets: e.g., Every 1 min × 45 logs = 45 min class period; Every 30 min × 48 logs = 24 hours (also available under Guides → Logging Schedule)",
+            "Sensing delay note: The DHT11 sensor refreshes slowly and firmware caches readings for 2 seconds to prevent timeouts. Set your logging interval to 5 seconds or longer (for testing, 5 sec works great)."
+          ]
         },
         {
-          "heading": "5. How to Start Data Logging",
-          "body": "Follow these steps to begin recording live data:",
+          "heading": "5. Start Data Logging & Verify",
+          "body": "Follow these steps to begin recording live data and confirm rows are arriving:",
           "steps": [
-            "Click 🔌 Connect → 1. Connect USB and select your ESP32-S3 board.",
+            "Click 🔌 Connect → 1. Connect USB and select your ESP32-S3 board (confirm the top status badge turns green).",
             "Click ▶ Run in the top toolbar.",
-            "Watch the console panel for [Google Form] Sent confirmation and verify new rows appearing in your Google Sheet."
+            "Watch the right-hand Console panel for numeric values (not None) followed by [Google Form] Sent.",
+            "Open your Google Form's Responses tab (or click View in Sheets) to confirm timestamped rows are filling in."
+          ],
+          "callouts": [
+            "Console shows 'None' or 'ETIMEDOUT': Check your J1 wiring and press the connectors firmly into the board and sensor.",
+            "Console shows real numbers and 'Sent', but Sheets stays empty: Re-check Step 3 — make sure 'Required' is OFF on all questions and Responders is set to 'Anyone with the link'."
           ]
         }
       ]
@@ -122,8 +159,8 @@
         {
           "heading": "1. Hardware Check (No Wiring Needed)",
           "body": "The EduShield V2 includes a built-in blue LED (D1) wired to GPIO 1. Simply plug your ESP32-S3 into your Chromebook or PC via USB.",
-          "image": "tutorials/img/ex0_board.jpg",
-          "imageAlt": "EduShield V2 showing onboard blue LED D1",
+          "image": "tutorials/img/ex0_board.png",
+          "imageAlt": "EduShield V2 showing on-board blue LED D1",
           "callouts": [
             "On-board LED: D1 (GPIO 1)",
             "Note: On prototype boards, D1 shares GPIO 1 with Port J3 (GREEN)"
@@ -135,7 +172,7 @@
           "image": "tutorials/img/ex2_blocks.png",
           "imageAlt": "Blockly code layout for blinking the on-board LED",
           "callouts": [
-            "Place a Repeat / Forever loop around the LED and Wait blocks",
+            "Place a Repeat Forever loop around the LED and Wait blocks",
             "Use Set On-Board LED (D1) ON → Wait 1 sec → Set On-Board LED (D1) OFF → Wait 1 sec"
           ]
         },
@@ -152,3 +189,4 @@
     }
   }
 }
+

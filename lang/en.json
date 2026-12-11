@@ -148,7 +148,7 @@
   "blk.led.m0": "💡 Status LED (D1) %1",
   "blk.button.m0": "🔘 Button (SW1) pressed",
   "blk.pir.m0": "🚶 Motion sensor (PIR J12)",
-  "blk.light.m0": "☀️ Light sensor (R1)",
+  "blk.light.m0": "☀️ On-Board Light sensor (R1)",
   "blk.ble_rc.m0": "📱 BLE RC Name %1 Steering %2",
   "blk.ai_cam.m0": "📷 AI Camera (%1) sees %2",
   "blk.forever.m0": "🔁 repeat forever",
